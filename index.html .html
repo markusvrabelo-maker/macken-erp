@@ -1,0 +1,2661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Macken ERP">
+    <meta name="theme-color" content="#0b1324">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <title>Plataforma de Importação, Precificação &amp; Gestão — Macken Automação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-btn { border: 1px solid rgba(148, 163, 184, 0.22); transition: all 0.15s ease; cursor: pointer; white-space: nowrap; }
+        .tab-btn:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.1); }
+        .tab-active { color: #ffffff !important; background-color: #e67e22 !important; border-color: #fb923c !important; box-shadow: 0 2px 6px rgba(230, 126, 34, 0.35); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+        @media screen and (max-width: 768px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; }
+            .no-print, header, footer, #toast-box, #cloud-config-modal, #cc-detail-modal, #barcode-modal { display: none !important; }
+            main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            section:not(.hidden) { display: block !important; }
+            .print-target { display: block !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+            .print-clean { border: none !important; background: transparent !important; padding: 0 !important; resize: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <template id="tpl-macken-logo">
+        <svg class="macken-logo-svg" width="145" height="42" viewBox="0 0 320 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Macken Automação e Controle">
+            <g fill="#155896">
+                <circle cx="52" cy="46" r="25"/>
+                <rect x="47.5" y="13" width="9" height="10" rx="2"/>
+                <rect x="47.5" y="69" width="9" height="10" rx="2"/>
+                <rect x="76" y="41.5" width="10" height="9" rx="2"/>
+                <rect x="66" y="20" width="9" height="10" rx="2" transform="rotate(45 66 20)"/>
+                <rect x="70" y="62" width="9" height="10" rx="2" transform="rotate(135 70 62)"/>
+                <rect x="31" y="20" width="9" height="10" rx="2" transform="rotate(-45 31 20)"/>
+            </g>
+            <circle cx="52" cy="46" r="16.5" fill="#ffffff"/>
+            <path d="M38 36 A 16.5 16.5 0 1 1 52 62.5" stroke="#7c3f1d" stroke-width="2.6" fill="none"/>
+            <path d="M40 38 A 14 14 0 1 1 52 60" stroke="#e67e22" stroke-width="2.8" fill="none"/>
+            <path d="M10 70 H19.5 V46 C19.5 40.5 22.8 37.5 27 37.5 C31.2 37.5 34.5 40.5 34.5 46 V70 H43 V46 C43 40.5 46.3 37.5 50.5 37.5 C54.7 37.5 58 40.5 58 46 V54.5 H65.5 V46 C65.5 36.2 59 29.8 50.5 29.8 C45 29.8 40.8 32 38.5 36.2 C36.2 32 32 29.8 26.5 29.8 C17 29.8 10.5 36.2 10.5 46 V65 H7.5 V70 H10 Z" fill="#155896"/>
+            <circle cx="52" cy="45" r="4.8" fill="#e67e22"/>
+            <rect x="50" y="47" width="4" height="12" rx="1.8" fill="#e67e22"/>
+            <text x="96" y="51" fill="#155896" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1.2">MACKEN</text>
+            <text x="97" y="70" fill="#e67e22" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="13.5" letter-spacing="1">AUTOMAÇÃO E CONTROLE</text>
+        </svg>
+    </template>
+
+    <header class="no-print sticky top-0 z-30 bg-gradient-to-r from-[#0b1324] via-[#111c33] to-[#0f172a] text-white shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-2.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                <div class="flex items-center gap-3">
+                    <div id="header-logo-slot" class="bg-white rounded-xl px-2.5 py-1 shadow-sm flex items-center justify-center shrink-0"></div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">Gestão de Importação &amp; Comércio</h1>
+                            <span class="bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full">
+                                Simples Nacional — MG
+                            </span>
+                        </div>
+                        <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5">
+                            MACKEN AUTOMACAO E CONTROLE LTDA • CNPJ 68.120.098/0001-54 • IE 005.595.198.0089
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1">
+                        <label for="global-usd" class="text-[11px] font-semibold text-slate-300">US$</label>
+                        <input type="number" id="global-usd" step="0.01" min="1" value="6.00"
+                            class="w-16 bg-slate-800 border border-slate-600 rounded-lg px-1.5 py-0.5 text-xs font-extrabold text-emerald-400 text-right focus:outline-none focus:border-amber-400">
+                        <button type="button" data-action="set-usd" data-val="5.61" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 px-1.5 py-1 rounded">5,61</button>
+                        <button type="button" data-action="set-usd" data-val="5.80" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 px-1.5 py-1 rounded">5,80</button>
+                        <button type="button" data-action="set-usd" data-val="6.00" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 px-1.5 py-1 rounded">6,00</button>
+                    </div>
+
+                    <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-xl px-2 py-1">
+                        <label for="global-uf" class="text-[11px] font-semibold text-slate-300">UF</label>
+                        <select id="global-uf" class="bg-slate-800 border border-slate-600 rounded-lg px-1.5 py-0.5 text-xs font-bold text-white">
+                            <option value="MG" selected>MG (18%)</option>
+                            <option value="SP">SP (18%)</option>
+                            <option value="RJ">RJ (20%)</option>
+                            <option value="PR">PR (19.5%)</option>
+                            <option value="SC">SC (17%)</option>
+                            <option value="RS">RS (17%)</option>
+                            <option value="GO">GO (19%)</option>
+                            <option value="DF">DF (20%)</option>
+                            <option value="ES">ES (17%)</option>
+                            <option value="BA">BA (20.5%)</option>
+                            <option value="MT">MT (17%)</option>
+                            <option value="MS">MS (17%)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-slate-900/90 border border-emerald-500/40 rounded-xl px-2.5 py-1">
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span id="cloud-status-text" class="text-[11px] font-bold text-slate-200 whitespace-nowrap">Pronto</span>
+                        <button type="button" data-action="cloud-sync-now" class="text-[11px] font-bold bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-0.5 rounded-md">Sincronizar</button>
+                        <button type="button" data-action="cloud-open-config" class="text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">⚙</button>
+                    </div>
+                </div>
+            </div>
+
+            <nav id="main-tabs-nav" class="flex flex-nowrap lg:flex-wrap items-center gap-1.5 pt-0.5 overflow-x-auto no-scrollbar pb-1" role="tablist">
+                <button type="button" data-tab="simulador" class="tab-btn tab-active px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">1. Viabilidade (Carga)</button>
+                <button type="button" data-tab="proposta" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">2. Orçamento &amp; Proposta</button>
+                <button type="button" data-tab="mercadolivre" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">3. Mercado Livre</button>
+                <button type="button" data-tab="po_china" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">4. PO China</button>
+                <button type="button" data-tab="centros_custo" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">5. Centros Custo (<span id="nav-cc-count">0</span>)</button>
+                <button type="button" data-tab="matrizes" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">6. Matrizes Frete</button>
+                <button type="button" data-tab="catalogo" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">7. Produtos &amp; EAN (<span id="nav-cat-count">3</span>)</button>
+                <button type="button" data-tab="parceiros" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">8. Parceiros (<span id="nav-parc-count">3</span>)</button>
+                <button type="button" data-tab="taxas_ncm" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800/80 text-slate-200 shrink-0">9. Taxas NCM (<span id="nav-ncm-fila-count">0</span>)</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
+
+        <section id="tab-simulador" class="space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">1. Análise Rápida de Viabilidade (Dados da Carga)</h2>
+                        <p class="text-xs text-slate-500">Padrão formal: II (18%) + IPI (10%) + PIS (2,10%) + COFINS (9,65%) + ICMS. Simplificada: II (60%) + ICMS.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="sim-toggle-params" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-300">
+                            ⚙ Parâmetros &amp; Impostos
+                        </button>
+                        <button type="button" data-action="gerar-orcamento-da-carga"
+                            class="bg-[#e67e22] hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl shadow-sm transition">
+                            Gerar Orçamento →
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div class="col-span-2 sm:col-span-1 lg:col-span-2 bg-amber-50/70 border-2 border-amber-400 rounded-xl p-3">
+                        <label for="carga-valor-usd" class="block text-[11px] font-extrabold uppercase text-amber-950 mb-1">Valor Total da PI (US$) *</label>
+                        <input type="number" id="carga-valor-usd" value="1610.00" step="0.01" min="0"
+                            class="w-full bg-white rounded-lg border border-amber-300 px-3 py-2 text-base font-extrabold text-slate-900 focus:outline-none focus:border-amber-600">
+                        <div id="carga-valor-brl-lbl" class="text-[11px] font-bold text-slate-600 mt-1">Equivalente: R$ 9.660,00</div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <label for="carga-qtd-caixas" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Qtd. Caixas</label>
+                        <input type="number" id="carga-qtd-caixas" value="1" step="1" min="1"
+                            class="w-full bg-white rounded-lg border border-slate-300 px-3 py-2 text-base font-extrabold text-slate-900">
+                        <div class="text-[11px] text-slate-500 mt-1">Volumes totais</div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <label for="carga-peso-kg" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Peso Total (kg) *</label>
+                        <input type="number" id="carga-peso-kg" value="5.0" step="0.1" min="0.1"
+                            class="w-full bg-white rounded-lg border border-slate-300 px-3 py-2 text-base font-extrabold text-slate-900">
+                        <div id="carga-peso-taxavel-lbl" class="text-[11px] font-bold text-purple-800 mt-1">Taxável: 6,0 kg</div>
+                    </div>
+
+                    <div class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <span class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Dimensões por Caixa (C × L × A cm)</span>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="carga-dim-c" aria-label="Comprimento em cm" value="40" min="1" class="w-1/3 bg-white rounded-lg border border-slate-300 px-2 py-2 text-sm font-extrabold text-center">
+                            <span class="text-slate-400 font-bold">×</span>
+                            <input type="number" id="carga-dim-l" aria-label="Largura em cm" value="30" min="1" class="w-1/3 bg-white rounded-lg border border-slate-300 px-2 py-2 text-sm font-extrabold text-center">
+                            <span class="text-slate-400 font-bold">×</span>
+                            <input type="number" id="carga-dim-a" aria-label="Altura em cm" value="25" min="1" class="w-1/3 bg-white rounded-lg border border-slate-300 px-2 py-2 text-sm font-extrabold text-center">
+                        </div>
+                        <div id="carga-cubagem-lbl" class="text-[11px] text-slate-500 mt-1">Cubado: 6,00 kg | Marítimo: 0,030 m³</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <label for="sim-margem-alvo" class="block text-[10px] font-extrabold uppercase text-amber-800 mb-0.5">Margem Alvo (%)</label>
+                        <input type="number" id="sim-margem-alvo" value="25" step="0.5" min="0" class="w-full rounded-lg border-2 border-amber-400 bg-white px-2.5 py-1.5 font-extrabold text-slate-900">
+                    </div>
+                    <div>
+                        <label for="sim-doc-pi" class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Nº PI (Opcional)</label>
+                        <input type="text" id="sim-doc-pi" placeholder="Ex: INV/20261201" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                    </div>
+                    <div>
+                        <label for="sim-doc-pl" class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Packing List (Opcional)</label>
+                        <input type="text" id="sim-doc-pl" placeholder="Ref. / Link Drive" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label for="sim-doc-awb" class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">AWB / BL (Opcional)</label>
+                        <input type="text" id="sim-doc-awb" placeholder="Ex: 879902756266" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                    </div>
+                </div>
+
+                <div id="sim-params-drawer" class="hidden bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 space-y-3 text-xs">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                        <div>
+                            <label for="carga-ii-pct" class="block text-[10px] font-bold text-blue-900 mb-0.5">II Padrão (%)</label>
+                            <input type="number" id="carga-ii-pct" value="18.0" step="0.1" class="w-full rounded-lg border border-blue-200 bg-white px-2 py-1 font-bold text-blue-950">
+                        </div>
+                        <div>
+                            <label for="carga-ipi-pct" class="block text-[10px] font-bold text-blue-900 mb-0.5">IPI Padrão (%)</label>
+                            <input type="number" id="carga-ipi-pct" value="10.0" step="0.1" class="w-full rounded-lg border border-blue-200 bg-white px-2 py-1 font-bold text-blue-950">
+                        </div>
+                        <div>
+                            <label for="carga-pis-pct" class="block text-[10px] font-bold text-blue-900 mb-0.5">PIS Padrão (%)</label>
+                            <input type="number" id="carga-pis-pct" value="2.10" step="0.05" class="w-full rounded-lg border border-blue-200 bg-white px-2 py-1 font-bold text-blue-950">
+                        </div>
+                        <div>
+                            <label for="carga-cofins-pct" class="block text-[10px] font-bold text-blue-900 mb-0.5">COFINS Padrão (%)</label>
+                            <input type="number" id="carga-cofins-pct" value="9.65" step="0.05" class="w-full rounded-lg border border-blue-200 bg-white px-2 py-1 font-bold text-blue-950">
+                        </div>
+                        <div>
+                            <label for="sim-incoterm" class="block text-[10px] font-bold text-slate-600 mb-0.5">Incoterm</label>
+                            <select id="sim-incoterm" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold">
+                                <option value="EXW" selected>EXW China</option>
+                                <option value="FOB">FOB China</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sim-exw-usd" class="block text-[10px] font-bold text-slate-600 mb-0.5">Coleta EXW (US$)</label>
+                            <input type="number" id="sim-exw-usd" value="0" step="1" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-indigo-200/70">
+                        <div>
+                            <label for="sim-fedex-srv" class="block text-[10px] font-bold text-slate-600 mb-0.5">Serviço FedEx</label>
+                            <select id="sim-fedex-srv" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold">
+                                <option value="ficp">Connect Plus (FICP)</option>
+                                <option value="ie">Economy (IE)</option>
+                                <option value="ip">Priority (IP)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sim-frete-aereo-man" class="block text-[10px] font-bold text-purple-900 mb-0.5">Frete Aéreo Opc. (US$)</label>
+                            <input type="number" id="sim-frete-aereo-man" placeholder="Auto Matriz" step="0.01" class="w-full rounded-lg border border-purple-300 bg-white px-2 py-1 font-bold">
+                        </div>
+                        <div>
+                            <label for="sim-frete-mar-man" class="block text-[10px] font-bold text-cyan-900 mb-0.5">Frete Marít. Opc. (US$)</label>
+                            <input type="number" id="sim-frete-mar-man" placeholder="Auto Santos" step="0.01" class="w-full rounded-lg border border-cyan-300 bg-white px-2 py-1 font-bold">
+                        </div>
+                        <div>
+                            <label for="sim-desp-aereo-brl" class="block text-[10px] font-bold text-slate-600 mb-0.5">Desp. Aéreo Formal (R$)</label>
+                            <input type="number" id="sim-desp-aereo-brl" value="1520.43" step="1" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold">
+                        </div>
+                        <div>
+                            <label for="sim-taxa-rts-brl" class="block text-[10px] font-bold text-slate-600 mb-0.5">Taxa Courier RTS (R$)</label>
+                            <input type="number" id="sim-taxa-rts-brl" value="120" step="1" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold">
+                        </div>
+                        <div>
+                            <label for="sim-nf-saida" class="block text-[10px] font-bold text-slate-600 mb-0.5">NF Saída SN (%)</label>
+                            <input type="number" id="sim-nf-saida" value="6" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="sim-copy-fedex-quote" class="bg-purple-800 hover:bg-purple-900 text-white font-bold px-3 py-2 rounded-xl">
+                            Copiar Cubagem FedEx
+                        </button>
+                        <button type="button" data-action="sim-save-to-matrix" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-2 rounded-xl">
+                            + Salvar na Matriz Frete
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <label for="sim-fornecedor-sel" class="text-slate-500 font-semibold shrink-0">Fornecedor:</label>
+                            <select id="sim-fornecedor-sel" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 font-bold text-slate-800"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label for="sim-cliente-sel" class="text-slate-500 font-semibold shrink-0">Cliente:</label>
+                            <select id="sim-cliente-sel" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 font-bold text-slate-800"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-700 text-white font-extrabold text-lg flex items-center justify-center shrink-0">★</div>
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Veredito de Viabilidade (Menor Custo Nacionalizado)</div>
+                            <div id="duelo-vencedor-titulo" class="text-base sm:text-lg font-extrabold text-slate-900">—</div>
+                            <div id="duelo-vencedor-sub" class="text-xs text-slate-600">—</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="gerar-orcamento-da-carga" class="bg-[#e67e22] hover:bg-orange-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm">
+                            Gerar Orçamento →
+                        </button>
+                        <button type="button" data-action="flow-close-pi" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow-sm">
+                            ✓ Fechar PI (Centro Custo)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div id="card-cen-rts" class="bg-white rounded-2xl border-2 border-slate-200 p-5 flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-900">1. Aéreo Simplificado (RTS)</span>
+                                <span id="badge-rts-status" class="text-[11px] font-bold text-slate-500">Até US$ 3.000 CIF</span>
+                            </div>
+                            <div id="rts-total-brl" class="text-2xl font-extrabold text-slate-900 mt-1">R$ 0,00</div>
+                            <div id="rts-total-usd" class="text-xs font-semibold text-slate-500">US$ 0,00</div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                                <div class="flex justify-between"><span class="text-slate-500">Valor CIF (Aéreo):</span><span id="rts-cif" class="font-bold">US$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Frete FedEx Matriz:</span><span id="rts-frete" class="font-bold">US$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">II (60%) + ICMS:</span><span id="rts-impostos" class="font-bold">R$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Fator sobre PI (US$ → R$):</span><span id="rts-fator" class="font-extrabold text-emerald-800">0,00x</span></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-2 border-t border-slate-100 flex justify-between text-xs">
+                            <span class="text-slate-500">Venda Lote (<span class="lbl-margem">25</span>%):</span>
+                            <span id="rts-venda-b2b" class="font-extrabold text-emerald-800">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div id="card-cen-air-formal" class="bg-white rounded-2xl border-2 border-slate-200 p-5 flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-900">2. Aéreo Formal (DUIMP)</span>
+                                <span id="badge-air-formal-status" class="text-[11px] font-bold text-indigo-700">II+IPI+PIS+COF+ICMS</span>
+                            </div>
+                            <div id="airf-total-brl" class="text-2xl font-extrabold text-slate-900 mt-1">R$ 0,00</div>
+                            <div id="airf-total-usd" class="text-xs font-semibold text-slate-500">US$ 0,00</div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                                <div class="flex justify-between"><span class="text-slate-500">Valor CIF (Aéreo):</span><span id="airf-cif" class="font-bold">US$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Frete FedEx Matriz:</span><span id="airf-frete" class="font-bold">US$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Federais + ICMS:</span><span id="airf-impostos" class="font-bold">R$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Fator sobre PI (US$ → R$):</span><span id="airf-fator" class="font-extrabold text-indigo-900">0,00x</span></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-2 border-t border-slate-100 flex justify-between text-xs">
+                            <span class="text-slate-500">Venda Lote (<span class="lbl-margem">25</span>%):</span>
+                            <span id="airf-venda-b2b" class="font-extrabold text-indigo-900">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div id="card-cen-mar" class="bg-white rounded-2xl border-2 border-slate-200 p-5 flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-cyan-100 text-cyan-950">3. Marítimo LCL (Santos)</span>
+                                <span id="badge-mar-wm" class="text-[11px] font-bold text-cyan-800">Base: 1,00 W/M</span>
+                            </div>
+                            <div id="mar-total-brl" class="text-2xl font-extrabold text-slate-900 mt-1">R$ 0,00</div>
+                            <div id="mar-total-usd" class="text-xs font-semibold text-slate-500">US$ 0,00</div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                                <div class="flex justify-between"><span class="text-slate-500">Frete Marít. + AFRMM:</span><span id="mar-frete" class="font-bold">US$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Taxas Santos + Armaz.:</span><span id="mar-portos" class="font-bold">R$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Federais + ICMS:</span><span id="mar-impostos" class="font-bold">R$ 0,00</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500">Fator sobre PI (US$ → R$):</span><span id="mar-fator" class="font-extrabold text-cyan-900">0,00x</span></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-2 border-t border-slate-100 flex justify-between text-xs">
+                            <span class="text-slate-500">Venda Lote (<span class="lbl-margem">25</span>%):</span>
+                            <span id="mar-venda-b2b" class="font-extrabold text-cyan-900">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-proposta" class="hidden space-y-5">
+            <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Área Interna Macken (Oculta ao Cliente)</span>
+                        <h2 class="text-base font-extrabold text-slate-900">Montagem de Itens do Orçamento (Rateio por Peso)</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative w-full sm:w-72">
+                            <input type="text" id="orc-catalog-search" autocomplete="off"
+                                placeholder="Buscar produto: nome, marca, NCM..."
+                                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 focus:bg-white focus:border-[#155896] focus:outline-none">
+                            <div id="orc-catalog-results"
+                                class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl z-40 divide-y divide-slate-100 text-xs">
+                            </div>
+                        </div>
+                        <button type="button" data-action="orc-add-item" class="bg-[#155896] hover:bg-[#0f3f6e] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl">+ Item Avulso</button>
+                        <button type="button" data-action="orc-save" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl">💾 Salvar</button>
+                        <button type="button" data-action="prop-copy-wpp" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">WhatsApp</button>
+                        <button type="button" data-action="print-doc" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl">Imprimir / PDF</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <label for="orc-modalidade" class="block text-[10px] font-bold text-slate-500">Modalidade Escolhida</label>
+                        <select id="orc-modalidade" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                            <option value="airf">Aéreo Formal (DUIMP)</option>
+                            <option value="rts">Aéreo Simplificado (RTS)</option>
+                            <option value="mar">Marítimo LCL (Santos)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="orc-frete-usd" class="block text-[10px] font-bold text-slate-500">Frete Lote (US$)</label>
+                        <input type="number" id="orc-frete-usd" value="107.94" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-extrabold">
+                    </div>
+                    <div>
+                        <label for="orc-desp-brl" class="block text-[10px] font-bold text-slate-500">Despesas Aduaneiras (R$)</label>
+                        <input type="number" id="orc-desp-brl" value="1520.43" step="1" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                    </div>
+                    <div>
+                        <label for="orc-nf-saida" class="block text-[10px] font-bold text-slate-500">NF Saída SN (%)</label>
+                        <input type="number" id="orc-nf-saida" value="6" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                    </div>
+                    <div>
+                        <label for="orc-margem" class="block text-[10px] font-extrabold text-amber-800">Margem Lucro (%)</label>
+                        <input type="number" id="orc-margem" value="25" step="0.5" class="w-full rounded-lg border-2 border-amber-400 bg-white px-2.5 py-1.5 font-extrabold">
+                    </div>
+                    <div>
+                        <label for="orc-base-taxa" class="block text-[10px] font-bold text-indigo-800">Base de Tributos</label>
+                        <select id="orc-base-taxa" class="w-full rounded-lg border border-indigo-300 bg-indigo-50/60 px-2 py-1.5 font-bold text-indigo-950">
+                            <option value="padrao" selected>Padrão (18/10/2,1/9,65)</option>
+                            <option value="real">Taxa Real NCM (Siscomex)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-slate-800 uppercase text-[11px]">
+                            Orçamentos Salvos (<span id="orc-saved-count">0</span>)
+                        </span>
+                        <input type="text" id="orc-saved-search" placeholder="Buscar por Nº proposta ou cliente..."
+                            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold w-full sm:w-64">
+                    </div>
+                    <div class="overflow-x-auto max-h-48 overflow-y-auto">
+                        <table class="w-full min-w-[540px] text-xs text-left border-collapse bg-white rounded-lg overflow-hidden">
+                            <thead>
+                                <tr class="bg-slate-800 text-white uppercase text-[10px]">
+                                    <th class="py-1.5 px-2.5">Nº / Data</th>
+                                    <th class="py-1.5 px-2.5">Cliente</th>
+                                    <th class="py-1.5 px-2.5">Modalidade</th>
+                                    <th class="py-1.5 px-2.5 text-right">Total (R$)</th>
+                                    <th class="py-1.5 px-2.5 text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orc-saved-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="orc-totais-comparativo-box" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
+                    <div class="bg-white rounded-xl border border-slate-200 p-3">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-500">Valor Total c/ Impostos (Proposta)</div>
+                        <div id="orc-resumo-total-impostos" class="text-base font-extrabold text-[#0f3f6e] mt-1">R$ 0,00</div>
+                        <div id="orc-resumo-total-impostos-usd" class="text-[11px] text-slate-500 mt-0.5">US$ 0,00</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-indigo-200 p-3">
+                        <div class="text-[10px] font-extrabold uppercase text-indigo-800">Custo Real (Taxas NCM)</div>
+                        <div id="orc-resumo-custo-real" class="text-base font-extrabold text-indigo-950 mt-1">R$ 0,00</div>
+                        <div id="orc-resumo-dif-real" class="text-[11px] font-bold text-slate-600 mt-0.5">Diferença vs. Padrão: R$ 0,00</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-emerald-200 p-3">
+                        <div class="text-[10px] font-extrabold uppercase text-emerald-800">Resultado Real (Venda − Custo Real)</div>
+                        <div id="orc-resumo-resultado-real" class="text-base font-extrabold text-emerald-800 mt-1">R$ 0,00</div>
+                        <div id="orc-resumo-margem-real" class="text-[11px] font-bold text-slate-600 mt-0.5">Margem Real: 0,0%</div>
+                    </div>
+                </div>
+
+                <div id="orc-real-tax-box" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-indigo-950 uppercase text-[11px]">Valor Real do Produto (Taxas Reais por NCM / Siscomex)</span>
+                        <span class="text-[11px] text-indigo-800">Ajuste II, IPI, PIS ou COFINS reais de cada item para comparar o custo real.</span>
+                    </div>
+                    <div id="orc-real-tax-summary" class="overflow-x-auto"></div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[860px] text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[10px]">
+                                <th class="py-2 px-2 w-28">NCM</th>
+                                <th class="py-2 px-2">Nome Comercial do Produto (Proposta)</th>
+                                <th class="py-2 px-2 w-16 text-center">Qtd</th>
+                                <th class="py-2 px-2 w-24 text-right">FOB Un (US$)</th>
+                                <th class="py-2 px-2 w-20 text-right">Peso Un(kg)</th>
+                                <th class="py-2 px-2 w-20 text-right text-amber-300">% Peso</th>
+                                <th class="py-2 px-2 w-16 text-right text-blue-300">II%</th>
+                                <th class="py-2 px-2 w-16 text-right text-blue-300">IPI%</th>
+                                <th class="py-2 px-2 w-28 text-right">Custo Un (R$)</th>
+                                <th class="py-2 px-2 w-28 text-right text-emerald-300">Venda Un (R$)</th>
+                                <th class="py-2 px-2 w-10 text-center">✕</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orc-items-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="print-target bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between gap-4 pb-4 border-b-2 border-[#155896]">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#e67e22]">Proposta Comercial</div>
+                        <h3 class="text-lg font-extrabold text-[#0f3f6e]">MACKEN AUTOMAÇÃO E CONTROLE LTDA</h3>
+                        <p class="text-xs text-slate-600">CNPJ: 68.120.098/0001-54 • Rua Brasília, 235 — Araguari/MG • (34) 2028-1141</p>
+                    </div>
+                    <div class="sm:text-right">
+                        <input type="text" id="prop-num" aria-label="Número da proposta" value="PROP-2026-0001" class="print-clean text-sm font-extrabold text-[#0f3f6e] sm:text-right w-40">
+                        <div class="text-xs text-slate-500 mt-0.5">Data: <span id="prop-date-lbl">03/12/2026</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <span class="font-bold text-slate-500 uppercase text-[10px]">Cliente / Destinatário:</span>
+                        <input type="text" id="prop-cli-nome" aria-label="Nome do cliente" placeholder="Nome / Razão Social do Cliente" class="print-clean w-full font-extrabold text-sm text-slate-900 bg-transparent mt-0.5">
+                        <input type="text" id="prop-cli-doc" aria-label="Documento e contato do cliente" placeholder="CNPJ / Cidade / Contato" class="print-clean w-full text-slate-600 bg-transparent mt-0.5">
+                    </div>
+                    <div class="sm:text-right">
+                        <span class="font-bold text-slate-500 uppercase text-[10px]">Condições de Fornecimento:</span>
+                        <div class="font-semibold text-slate-800 mt-0.5">Validade: 10 dias • Pagamento: 50% pedido / 50% entrega</div>
+                        <div class="text-slate-600 mt-0.5">Faturamento Nacionalizado com NF-e Macken Automação</div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[640px] text-xs sm:text-sm text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#0f3f6e] text-white uppercase text-[11px]">
+                                <th class="py-3 px-3 text-center w-14">Item</th>
+                                <th class="py-3 px-3 text-center w-16">Qtd.</th>
+                                <th class="py-3 px-3">Descrição do Produto / Equipamento</th>
+                                <th class="py-3 px-3 text-right w-28">Unitário (US$)</th>
+                                <th class="py-3 px-3 text-right w-28">Total (US$)</th>
+                                <th class="py-3 px-3 text-right w-28">Unitário (R$)</th>
+                                <th class="py-3 px-3 text-right w-32">Total (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prop-cli-tbody" class="divide-y divide-slate-200 border-b-2 border-[#155896]"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 font-extrabold text-slate-900">
+                                <td colspan="4" class="py-3.5 px-3 text-right uppercase text-xs text-slate-600">Valor Total da Proposta:</td>
+                                <td id="prop-tot-usd" class="py-3.5 px-3 text-right text-slate-700">US$ 0,00</td>
+                                <td class="py-3.5 px-3 text-right text-xs text-slate-500">Total R$:</td>
+                                <td id="prop-tot-brl" class="py-3.5 px-3 text-right text-base text-[#0f3f6e]">R$ 0,00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-mercadolivre" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+                <div class="pb-4 border-b border-slate-100">
+                    <h2 class="text-base font-extrabold text-slate-900">Precificação Inteligente Mercado Livre (Clássico vs. Premium)</h2>
+                    <p class="text-xs text-slate-500">Aplica a regra dos R$ 79,00 + Simples Nacional.</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+                    <div>
+                        <label for="ml-com-classico" class="block text-[11px] font-bold text-slate-700 mb-1">Comissão Clássico (%)</label>
+                        <input type="number" id="ml-com-classico" value="13.0" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold">
+                    </div>
+                    <div>
+                        <label for="ml-com-premium" class="block text-[11px] font-bold text-slate-700 mb-1">Comissão Premium (%)</label>
+                        <input type="number" id="ml-com-premium" value="18.0" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold">
+                    </div>
+                    <div>
+                        <label for="ml-taxa-fixa" class="block text-[11px] font-bold text-slate-700 mb-1">Taxa Fixa &lt; R$ 79 (R$)</label>
+                        <input type="number" id="ml-taxa-fixa" value="6.75" step="0.25" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold">
+                    </div>
+                    <div>
+                        <label for="ml-frete-envios" class="block text-[11px] font-bold text-slate-700 mb-1">Frete Envios ≥ R$ 79 (R$)</label>
+                        <input type="number" id="ml-frete-envios" value="22.90" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold">
+                    </div>
+                    <div>
+                        <label for="ml-das-pct" class="block text-[11px] font-bold text-slate-700 mb-1">Simples Nacional DAS (%)</label>
+                        <input type="number" id="ml-das-pct" value="6.0" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold">
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-700 mb-1">Embalagem R$ / Ads %</span>
+                        <div class="flex gap-1">
+                            <input type="number" id="ml-emb-brl" aria-label="Embalagem em reais" value="1.50" step="0.5" class="w-1/2 rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold">
+                            <input type="number" id="ml-ads-pct" aria-label="Percentual de Ads" value="3.0" step="0.5" class="w-1/2 rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="ml-margem-alvo" class="block text-[11px] font-extrabold text-amber-900 mb-1">Margem Líquida ML (%)</label>
+                        <input type="number" id="ml-margem-alvo" value="25" step="0.5" class="w-full rounded-lg border-2 border-amber-500 bg-white px-2.5 py-1.5 text-xs font-extrabold">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[680px] text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
+                                <th class="py-2.5 px-3 rounded-tl-lg">Produto</th>
+                                <th class="py-2.5 px-3 text-right">Custo Nacionalizado</th>
+                                <th class="py-2.5 px-3 text-center">Regra R$ 79 Aplicada</th>
+                                <th class="py-2.5 px-3 text-right text-slate-300">Break-Even (0%)</th>
+                                <th class="py-2.5 px-3 text-right text-amber-300">Anúncio Clássico</th>
+                                <th class="py-2.5 px-3 text-right text-emerald-300">Anúncio Premium</th>
+                                <th class="py-2.5 px-3 text-right rounded-tr-lg">Lucro Líquido/Un</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ml-table-body" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-po_china" class="hidden space-y-5">
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-slate-200">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Purchase Order (PO) / Proforma Request — Fornecedor China</h2>
+                    <p class="text-xs text-slate-500">Documento bilíngue oficial da Macken Automação com dados SWIFT do fornecedor selecionado.</p>
+                </div>
+                <button type="button" data-action="print-doc" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl">
+                    Imprimir / Salvar PDF PO China
+                </button>
+            </div>
+
+            <div class="print-target bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between gap-4 pb-4 border-b-2 border-slate-900">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#e67e22]">Purchase Order / Pedido de Compra Internacional</div>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">MACKEN AUTOMACAO E CONTROLE LTDA</h3>
+                        <p class="text-xs text-slate-600">Tax ID (CNPJ): 68.120.098/0001-54 • Rua Brasília, 235 — Novo Horizonte — Araguari/MG — Brazil — ZIP 38.446-235</p>
+                        <p class="text-xs text-slate-600">Contact: Markus Vinicius Rabelo • Phone: +55 (34) 2028-1141 • markus@mvrsolucoeseletricas.com.br</p>
+                    </div>
+                    <div class="sm:text-right">
+                        <label for="po-ref-num" class="text-xs font-bold text-slate-500">PO / PI Reference:</label>
+                        <input type="text" id="po-ref-num" value="PO-MACKEN-2026-001" class="print-clean text-sm font-extrabold text-slate-900 sm:text-right w-44">
+                        <div class="text-xs text-slate-500 mt-1">Date: <span id="po-date-lbl">03/12/2026</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <div class="space-y-1">
+                        <div class="font-extrabold uppercase text-slate-700">Exporter / Beneficiary (Fornecedor China):</div>
+                        <div id="po-forn-nome" class="font-extrabold text-sm text-slate-900">HUNAN BINGDA INTELLIGENT EQUIPMENT CO., LTD.</div>
+                        <div id="po-forn-end" class="text-slate-600">503 Floor, Building 8, No. 90 East, Changsha, China</div>
+                    </div>
+                    <div class="space-y-1 border-t md:border-t-0 md:border-l border-slate-200 pt-2 md:pt-0 md:pl-4">
+                        <div class="font-extrabold uppercase text-slate-700">Wire Transfer / SWIFT Instructions:</div>
+                        <div id="po-forn-banco" class="text-slate-700 font-semibold">SWIFT/BIC: CHASHKHHXXX • Account: 63003698330</div>
+                        <div class="text-slate-600">Incoterm: EXW China • Payment: 100% T/T SWIFT (Charges: OUR/DEBT)</div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[640px] text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[10px]">
+                                <th class="py-2.5 px-3">Item</th>
+                                <th class="py-2.5 px-3">HS Code / NCM</th>
+                                <th class="py-2.5 px-3">Product Description (EN / PT)</th>
+                                <th class="py-2.5 px-3 text-center">Qty</th>
+                                <th class="py-2.5 px-3 text-right">Net Weight</th>
+                                <th class="py-2.5 px-3 text-right">Unit Price (USD)</th>
+                                <th class="py-2.5 px-3 text-right">Total (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="po-tbody" class="divide-y divide-slate-200 border-b-2 border-slate-900"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 font-extrabold text-slate-900">
+                                <td colspan="4" class="py-3 px-3 text-right uppercase">Total Order:</td>
+                                <td id="po-tot-peso" class="py-3 px-3 text-right">0,00 kg</td>
+                                <td class="py-3 px-3 text-right">Total USD:</td>
+                                <td id="po-tot-usd" class="py-3 px-3 text-right text-sm text-[#155896]">US$ 0,00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-centros_custo" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Centros de Custo por PI Fechada — Apuração Real</h2>
+                        <p class="text-xs text-slate-500">Registre pagamentos cambiais (SWIFT) e despesas/tributos reais para acompanhar o Lucro Líquido Real.</p>
+                    </div>
+                    <button type="button" data-action="flow-close-pi" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl">
+                        + Criar Centro de Custo da Simulação Atual
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[700px] text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[10px]">
+                                <th class="py-2.5 px-3 rounded-tl-lg">PI / AWB / Data</th>
+                                <th class="py-2.5 px-3">Cliente / Fornecedor</th>
+                                <th class="py-2.5 px-3 text-right">Valor Vendido (R$)</th>
+                                <th class="py-2.5 px-3 text-right">Custo Real Executado (R$)</th>
+                                <th class="py-2.5 px-3 text-right text-emerald-300">Lucro Líquido Real (R$)</th>
+                                <th class="py-2.5 px-3 text-right text-amber-300">Margem Real (%)</th>
+                                <th class="py-2.5 px-3 text-center rounded-tr-lg">Gerenciar Gastos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cc-table-body" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-matrizes" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">Matriz Aérea FedEx (China → Araguari/MG)</h3>
+                            <p class="text-[11px] text-slate-500">Curva calibrada. Acima de 58 kg aplica R$ 79,53/kg (FICP).</p>
+                        </div>
+                        <button type="button" data-action="reset-fedex-matrix" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg">Restaurar</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[460px] text-xs text-left border-collapse">
+                            <thead>
+                                <tr class="bg-purple-950 text-white text-[10px] uppercase">
+                                    <th class="py-2 px-2.5">Dimensões</th>
+                                    <th class="py-2 px-2.5 text-right">Taxável</th>
+                                    <th class="py-2 px-2.5 text-right">Connect Plus</th>
+                                    <th class="py-2 px-2.5 text-right">Economy</th>
+                                    <th class="py-2 px-2.5 text-right">Priority</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mat-fedex-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-sm font-extrabold text-slate-900">Parâmetros Marítimo LCL — Porto de Santos</h3>
+                        <p class="text-[11px] text-slate-500">Base W/M = maior entre m³ e ton.</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label for="mar-cfg-rate" class="block text-[11px] font-bold text-slate-600 mb-1">Frete LCL (US$/WM)</label>
+                            <input type="number" id="mar-cfg-rate" value="95" step="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">
+                        </div>
+                        <div>
+                            <label for="mar-cfg-origem" class="block text-[11px] font-bold text-slate-600 mb-1">Taxas Origem (US$)</label>
+                            <input type="number" id="mar-cfg-origem" value="188" step="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">
+                        </div>
+                        <div>
+                            <label for="mar-cfg-dest-usd" class="block text-[11px] font-bold text-slate-600 mb-1">DDOC+DHDL+DCCF+HDO (US$)</label>
+                            <input type="number" id="mar-cfg-dest-usd" value="405" step="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">
+                        </div>
+                        <div>
+                            <label for="mar-cfg-armaz" class="block text-[11px] font-bold text-slate-600 mb-1">Armazenagem 10d (R$)</label>
+                            <input type="number" id="mar-cfg-armaz" value="5392.25" step="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">
+                        </div>
+                        <div>
+                            <label for="mar-cfg-taxas-brl" class="block text-[11px] font-bold text-slate-600 mb-1">DTHC/WM + Siscomex + SDA (R$)</label>
+                            <input type="number" id="mar-cfg-taxas-brl" value="294.50" step="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">
+                        </div>
+                        <div>
+                            <label for="mar-cfg-afrmm" class="block text-[11px] font-bold text-slate-600 mb-1">AFRMM (% sobre Frete)</label>
+                            <input type="number" id="mar-cfg-afrmm" value="8" step="0.5" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-catalogo" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Catálogo Técnico de Produtos, Marca &amp; Etiqueta EAN-13 Macken</h2>
+                        <p class="text-xs text-slate-500">Cadastre ou clique em <strong>Editar</strong>. Ao consultar o NCM na Siscomex, preenche os dados fiscais e taxas reais.</p>
+                    </div>
+                    <span id="cat-edit-badge" class="hidden bg-amber-100 text-amber-900 border border-amber-400 text-xs font-extrabold px-3 py-1 rounded-full">
+                        ✎ Modo Edição Ativo
+                    </span>
+                </div>
+
+                <div id="cat-form-box" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 text-xs transition">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+                        <div class="lg:col-span-3">
+                            <label for="cat-nome-comercial" class="block text-[11px] font-extrabold text-slate-800 mb-1">Nome Comercial Real *</label>
+                            <input type="text" id="cat-nome-comercial" placeholder="Ex: Módulo Entrada Digital ET 200SP" class="w-full rounded-lg border-2 border-slate-300 bg-white px-2.5 py-1.5 font-extrabold text-slate-900 focus:border-[#155896] focus:outline-none">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="cat-marca" class="block text-[11px] font-extrabold text-slate-800 mb-1">Marca / Fabricante *</label>
+                            <input type="text" id="cat-marca" placeholder="Ex: Siemens / Macken" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-slate-900">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="cat-ncm" class="block text-[11px] font-bold text-slate-600 mb-1">NCM (8 dígitos)</label>
+                            <div class="flex gap-1">
+                                <input type="text" id="cat-ncm" placeholder="85389010" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                                <button type="button" data-action="cat-fetch-siscomex" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Siscomex</button>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label for="cat-ean" class="block text-[11px] font-bold text-slate-600 mb-1">Código de Barras (EAN-13)</label>
+                            <div class="flex gap-1">
+                                <input type="text" id="cat-ean" placeholder="7896812000018" maxlength="13" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-bold text-slate-800">
+                                <button type="button" data-action="cat-gen-ean" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Gerar EAN</button>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-1">
+                            <label for="cat-fob" class="block text-[11px] font-bold text-slate-600 mb-1">FOB (US$)</label>
+                            <input type="number" id="cat-fob" value="94.00" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                        </div>
+                        <div class="lg:col-span-1">
+                            <label for="cat-peso" class="block text-[11px] font-bold text-slate-600 mb-1">Peso (kg)</label>
+                            <input type="number" id="cat-peso" value="0.06" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-200 items-end">
+                        <div class="sm:col-span-4">
+                            <label for="cat-desc-en" class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Description EN (PO China)</label>
+                            <input type="text" id="cat-desc-en" placeholder="Ex: SIMATIC ET 200SP Digital Input Module DI 16x24VDC" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label for="cat-desc-fiscal" class="block text-[10px] font-bold uppercase text-indigo-800 mb-0.5">Descrição Fiscal Oficial NCM</label>
+                            <input type="text" id="cat-desc-fiscal" placeholder="Preenchida ao clicar em Siscomex..." class="w-full rounded-lg border border-indigo-200 bg-indigo-50/40 px-2.5 py-1.5 text-xs text-slate-600">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <span class="block text-[10px] font-bold uppercase text-blue-800 mb-0.5">Taxas Reais II / IPI / PIS / COF (%)</span>
+                            <div class="grid grid-cols-4 gap-1">
+                                <input type="number" id="cat-ii" aria-label="II real %" value="18" step="0.1" class="w-full rounded-lg border border-blue-200 bg-white px-1 py-1.5 font-bold text-center">
+                                <input type="number" id="cat-ipi" aria-label="IPI real %" value="10" step="0.1" class="w-full rounded-lg border border-blue-200 bg-white px-1 py-1.5 font-bold text-center">
+                                <input type="number" id="cat-pis" aria-label="PIS real %" value="2.10" step="0.05" class="w-full rounded-lg border border-blue-200 bg-white px-1 py-1.5 font-bold text-center">
+                                <input type="number" id="cat-cofins" aria-label="COFINS real %" value="9.65" step="0.05" class="w-full rounded-lg border border-blue-200 bg-white px-1 py-1.5 font-bold text-center">
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2 flex gap-1.5">
+                            <button type="button" id="btn-cat-save" data-action="cat-save" class="flex-1 bg-[#155896] hover:bg-[#0f3f6e] text-white font-extrabold py-2 px-3 rounded-xl">+ Salvar</button>
+                            <button type="button" id="btn-cat-cancel-edit" data-action="cat-cancel-edit" class="hidden bg-slate-300 hover:bg-slate-400 text-slate-800 font-bold py-2 px-2.5 rounded-xl" title="Cancelar Edição">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[780px] text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[10px]">
+                                <th class="py-2.5 px-3">NCM</th>
+                                <th class="py-2.5 px-3">Nome Comercial Real &amp; Marca</th>
+                                <th class="py-2.5 px-3 text-center">Etiqueta EAN-13</th>
+                                <th class="py-2.5 px-3 text-right">Peso</th>
+                                <th class="py-2.5 px-3 text-right">FOB (US$)</th>
+                                <th class="py-2.5 px-3 text-right">II / IPI / PIS / COF</th>
+                                <th class="py-2.5 px-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cat-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-parceiros" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-extrabold text-slate-900">Cadastro de Clientes (Brasil) &amp; Fornecedores (China + SWIFT)</h2>
+                    <div class="flex items-center gap-2">
+                        <span id="parc-edit-badge" class="hidden bg-amber-100 text-amber-900 border border-amber-400 text-xs font-extrabold px-3 py-1 rounded-full">
+                            ✎ Editando Parceiro
+                        </span>
+                        <input type="text" id="parc-search" placeholder="Buscar por nome, SWIFT, CNPJ..."
+                            class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 w-full sm:w-72">
+                    </div>
+                </div>
+
+                <div id="parc-form-box" class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end text-xs transition">
+                    <div>
+                        <label for="parc-tipo" class="block text-[11px] font-bold text-slate-600 mb-1">Tipo</label>
+                        <select id="parc-tipo" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                            <option value="Fornecedor">Fornecedor China</option>
+                            <option value="Cliente">Cliente Brasil</option>
+                        </select>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label for="parc-nome" class="block text-[11px] font-bold text-slate-600 mb-1">Razão Social / Beneficiary Name</label>
+                        <input type="text" id="parc-nome" placeholder="Ex: Hunan Bingda Intelligent Equipment Co., Ltd." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                    </div>
+                    <div>
+                        <label for="parc-doc" class="block text-[11px] font-bold text-slate-600 mb-1">CNPJ ou SWIFT / BIC</label>
+                        <input type="text" id="parc-doc" placeholder="CHASHKHHXXX ou CNPJ" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                    </div>
+                    <div>
+                        <label for="parc-conta" class="block text-[11px] font-bold text-slate-600 mb-1">Account / Cidade</label>
+                        <input type="text" id="parc-conta" placeholder="Acct: 63003698330 / Changsha" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5">
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" id="btn-parc-save" data-action="parc-save" class="flex-1 bg-[#155896] hover:bg-[#0f3f6e] text-white font-extrabold py-2 px-3 rounded-xl">+ Salvar Parceiro</button>
+                        <button type="button" id="btn-parc-cancel-edit" data-action="parc-cancel-edit" class="hidden bg-slate-300 hover:bg-slate-400 text-slate-800 font-bold py-2 px-2.5 rounded-xl" title="Cancelar Edição">✕</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[600px] text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[10px]">
+                                <th class="py-2.5 px-3">Tipo</th>
+                                <th class="py-2.5 px-3">Razão Social / Beneficiary</th>
+                                <th class="py-2.5 px-3">CNPJ / SWIFT</th>
+                                <th class="py-2.5 px-3">Conta / Localidade</th>
+                                <th class="py-2.5 px-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="parc-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-taxas_ncm" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Tratamento Tributário por NCM &amp; Apuração de Valores Reais</h2>
+                        <p class="text-xs text-slate-500">Todo NCM informado entra aqui aguardando tratamento. Edite e salve as taxas reais.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="ncm-fila-sync-orc" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                            Puxar Todos os NCMs
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ncm-real-orc-resumo" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs">
+                    <div class="bg-white rounded-xl border border-slate-200 p-3">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-500">Proposta Cliente (Taxa Padrão)</div>
+                        <div id="ncm-resumo-padrao-venda" class="text-base font-extrabold text-[#0f3f6e] mt-1">R$ 0,00</div>
+                        <div id="ncm-resumo-padrao-custo" class="text-[11px] text-slate-500 mt-0.5">Custo Padrão: R$ 0,00</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-indigo-200 p-3">
+                        <div class="text-[10px] font-extrabold uppercase text-indigo-800">Custo Real (Taxas NCM Guardadas)</div>
+                        <div id="ncm-resumo-real-custo" class="text-base font-extrabold text-indigo-950 mt-1">R$ 0,00</div>
+                        <div id="ncm-resumo-real-dif" class="text-[11px] font-bold text-slate-600 mt-0.5">Diferença vs. Padrão: R$ 0,00</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-emerald-200 p-3">
+                        <div class="text-[10px] font-extrabold uppercase text-emerald-800">Resultado Real Estimado (Venda Padrão − Custo Real)</div>
+                        <div id="ncm-resumo-real-margem-brl" class="text-base font-extrabold text-emerald-800 mt-1">R$ 0,00</div>
+                        <div id="ncm-resumo-real-margem-pct" class="text-[11px] font-bold text-slate-600 mt-0.5">Margem Real: 0,0%</div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[700px] text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[10px]">
+                                <th class="py-2.5 px-3">NCM</th>
+                                <th class="py-2.5 px-3">Descrição / Origem</th>
+                                <th class="py-2.5 px-3 text-center">Status</th>
+                                <th class="py-2.5 px-2 text-right text-blue-300">II %</th>
+                                <th class="py-2.5 px-2 text-right text-blue-300">IPI %</th>
+                                <th class="py-2.5 px-2 text-right text-blue-300">PIS %</th>
+                                <th class="py-2.5 px-2 text-right text-blue-300">COFINS %</th>
+                                <th class="py-2.5 px-3 text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ncm-tratamento-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="barcode-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4 text-center">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Etiqueta de Produto — Macken Automação</h3>
+                <button type="button" data-action="ean-close-modal" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">✕</button>
+            </div>
+
+            <div id="barcode-preview-box" style="background:#ffffff;border:2px solid #0f172a;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+                <div id="modal-logo-slot" style="display:flex;align-items:center;justify-content:center;padding-bottom:8px;border-bottom:1px solid #e2e8f0;width:100%;"></div>
+                <div id="barcode-prod-title" style="font-size:14px;font-weight:800;color:#0f172a;line-height:1.3;padding:2px 6px;text-align:center;">Nome Comercial do Produto</div>
+                <div id="barcode-svg-holder" style="padding:2px 0;"></div>
+                <div id="barcode-marca-lbl" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#1e293b;background:#f1f5f9;border:1px solid #cbd5e1;padding:4px 14px;border-radius:999px;">MARCA: SIEMENS</div>
+            </div>
+
+            <div class="flex justify-center gap-2">
+                <button type="button" data-action="ean-copy-code" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl">Copiar Número EAN</button>
+                <button type="button" data-action="ean-print-label" class="bg-[#155896] hover:bg-[#0f3f6e] text-white text-xs font-extrabold px-4 py-2 rounded-xl">Imprimir Etiqueta</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cc-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="cc-modal-title" class="text-base font-extrabold text-slate-900">Fechamento Real — Centro de Custo</h3>
+                <button type="button" data-action="cc-close-modal" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">✕ Fechar</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                    <label for="cc-edit-vendido" class="block text-[10px] font-bold text-slate-500">Valor Vendido ao Cliente (R$)</label>
+                    <input type="number" id="cc-edit-vendido" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-extrabold text-emerald-800">
+                </div>
+                <div>
+                    <label for="cc-edit-cambio" class="block text-[10px] font-bold text-slate-500">Câmbio SWIFT Pago (R$ Total)</label>
+                    <input type="number" id="cc-edit-cambio" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                </div>
+                <div>
+                    <label for="cc-edit-frete" class="block text-[10px] font-bold text-slate-500">Frete Real FedEx/Marítimo (R$)</label>
+                    <input type="number" id="cc-edit-frete" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                </div>
+                <div>
+                    <label for="cc-edit-tributos" class="block text-[10px] font-bold text-blue-800">Tributos Reais NCM (R$)</label>
+                    <input type="number" id="cc-edit-tributos" step="0.01" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold text-blue-950">
+                </div>
+                <div>
+                    <label for="cc-edit-desp" class="block text-[10px] font-bold text-slate-500">Despachante + Siscomex + Armaz. (R$)</label>
+                    <input type="number" id="cc-edit-desp" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                </div>
+                <div>
+                    <label for="cc-edit-nfsaida" class="block text-[10px] font-bold text-slate-500">Imposto NF Saída SN (R$)</label>
+                    <input type="number" id="cc-edit-nfsaida" step="0.01" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" data-action="cc-save-modal" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl">
+                    Salvar Fechamento &amp; Atualizar Matriz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cloud-config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xl w-full p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-extrabold text-slate-900">Conexão Banco de Dados — Google Sheets</h3>
+                <button type="button" data-action="cloud-close-config" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">✕</button>
+            </div>
+            <input type="text" id="cloud-url-input" aria-label="URL do Google Apps Script" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono">
+            <div class="flex justify-end gap-2">
+                <button type="button" data-action="cloud-force-push" class="bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Forçar Envio → Sheets</button>
+                <button type="button" data-action="cloud-save-url" class="bg-[#155896] text-white text-xs font-extrabold px-4 py-2 rounded-xl">Salvar &amp; Sincronizar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-box" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-center sm:text-left"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzfxfSEtQmBvXfWdGdp6PGb1jgRpHbquYSLNidaJX8KAEpMkonbkuDGWhnkkGu9oyzSNw/exec';
+            var TABS = ['simulador', 'proposta', 'mercadolivre', 'po_china', 'centros_custo', 'matrizes', 'catalogo', 'parceiros', 'taxas_ncm'];
+            var UF_ICMS = { MG: 18, SP: 18, RJ: 20, PR: 19.5, SC: 17, RS: 17, GO: 19, DF: 20, ES: 17, BA: 20.5, MT: 17, MS: 17 };
+            var DEFAULT_TAXAS = { ii: 18.0, ipi: 10.0, pis: 2.10, cofins: 9.65 };
+
+            var REAL_FEDEX_MATRIX = [
+                { dim: '30 × 22 × 5 cm', pesoReal: 0.5, kg: 1.0, ficp: 172.11, ie: 634.94, ip: 670.62 },
+                { dim: '25 × 25 × 15 cm', pesoReal: 2.5, kg: 2.5, ficp: 191.20, ie: 1011.73, ip: 1071.51 },
+                { dim: '40 × 30 × 25 cm', pesoReal: 5.0, kg: 6.0, ficp: 605.56, ie: 1883.49, ip: 2005.20 },
+                { dim: '60 × 40 × 40 cm', pesoReal: 8.0, kg: 19.5, ficp: 1277.13, ie: 4102.08, ip: 4922.61 },
+                { dim: '60 × 50 × 40 cm', pesoReal: 22.0, kg: 24.0, ficp: 1721.80, ie: 2016.14, ip: 2436.24 },
+                { dim: '80 × 60 × 60 cm', pesoReal: 45.0, kg: 58.0, ficp: 4947.75, ie: 5581.75, ip: 6576.88 }
+            ];
+
+            // Gera ícone PNG para Tela Inicial do iPhone (Apple Touch Icon) e Manifest PWA
+            (function setupMobileAppIcon() {
+                try {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = 180;
+                    canvas.height = 180;
+                    var ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        ctx.fillStyle = '#0b1324';
+                        ctx.fillRect(0, 0, 180, 180);
+                        ctx.fillStyle = '#155896';
+                        ctx.beginPath();
+                        ctx.arc(90, 78, 42, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(90, 78, 27, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#e67e22';
+                        ctx.beginPath();
+                        ctx.arc(90, 78, 12, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '900 22px Inter, Arial, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('MACKEN', 90, 148);
+                        ctx.fillStyle = '#e67e22';
+                        ctx.font = '800 11px Inter, Arial, sans-serif';
+                        ctx.fillText('ERP & IMPORT', 90, 165);
+                        var iconDataUrl = canvas.toDataURL('image/png');
+                        var appleLink = document.getElementById('apple-touch-icon-link');
+                        if (appleLink) appleLink.href = iconDataUrl;
+
+                        var manifestObj = {
+                            name: 'Macken Automação — Gestão & Importação',
+                            short_name: 'Macken ERP',
+                            start_url: '.',
+                            display: 'standalone',
+                            background_color: '#0b1324',
+                            theme_color: '#0b1324',
+                            icons: [{ src: iconDataUrl, sizes: '180x180', type: 'image/png' }]
+                        };
+                        var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                        var manLink = document.getElementById('pwa-manifest-link');
+                        if (manLink) manLink.href = URL.createObjectURL(blob);
+                    }
+                } catch (e) {}
+            })();
+
+            var memStore = {};
+            function getStore(k) { try { return window.localStorage.getItem(k) || memStore[k] || null; } catch (e) { return memStore[k] || null; } }
+            function setStore(k, v) { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            function mountLogo(targetEl, width, height) {
+                var tpl = document.getElementById('tpl-macken-logo');
+                if (!tpl || !targetEl) return;
+                targetEl.innerHTML = '';
+                var clone = tpl.content.firstElementChild.cloneNode(true);
+                if (width) clone.setAttribute('width', String(width));
+                if (height) clone.setAttribute('height', String(height));
+                targetEl.appendChild(clone);
+            }
+
+            function calcEan13CheckDigit(base12) {
+                var digits = String(base12).replace(/\D/g, '').padEnd(12, '0').slice(0, 12);
+                var sum = 0;
+                for (var i = 0; i < 12; i++) {
+                    var n = parseInt(digits.charAt(i), 10);
+                    sum += (i % 2 === 0) ? n : (n * 3);
+                }
+                var mod = sum % 10;
+                return mod === 0 ? '0' : String(10 - mod);
+            }
+
+            function generateNextEan13(catalogList) {
+                var maxSeq = 0;
+                (catalogList || []).forEach(function (item) {
+                    var e = String(item.ean || '').replace(/\D/g, '');
+                    if (e.indexOf('7896812') === 0 && e.length >= 12) {
+                        var seq = parseInt(e.slice(7, 12), 10);
+                        if (seq > maxSeq) maxSeq = seq;
+                    }
+                });
+                var nextSeq = String(maxSeq + 1).padStart(5, '0');
+                var base12 = '7896812' + nextSeq;
+                return base12 + calcEan13CheckDigit(base12);
+            }
+
+            function renderEan13Svg(eanCode, scale) {
+                var code = String(eanCode || '').replace(/\D/g, '');
+                if (code.length === 12) code += calcEan13CheckDigit(code);
+                if (code.length !== 13) return '<span class="text-[10px] text-slate-400">Sem EAN</span>';
+
+                var L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+                var G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+                var R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+                var P = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+
+                var pattern = P[parseInt(code.charAt(0), 10)];
+                var bits = '101';
+                for (var i = 1; i <= 6; i++) bits += pattern.charAt(i - 1) === 'L' ? L[parseInt(code.charAt(i), 10)] : G[parseInt(code.charAt(i), 10)];
+                bits += '01010';
+                for (var j = 7; j <= 12; j++) bits += R[parseInt(code.charAt(j), 10)];
+                bits += '101';
+
+                var w = scale || 1.6;
+                var barH = Math.round(30 * w), guardExtra = Math.round(6 * w);
+                var textY = barH + guardExtra + Math.round(13 * w), svgH = textY + Math.round(5 * w);
+                var padLeft = Math.round(16 * w), totalW = Math.round(bits.length * w + padLeft + 10 * w);
+
+                var rects = '';
+                for (var b = 0; b < bits.length; b++) {
+                    if (bits.charAt(b) === '1') {
+                        var isGuard = (b < 3) || (b >= 45 && b < 50) || (b >= 92);
+                        rects += '<rect x="' + (padLeft + b * w).toFixed(2) + '" y="4" width="' + w + '" height="' + (isGuard ? barH + guardExtra : barH) + '" fill="#0f172a"/>';
+                    }
+                }
+
+                var fontSize = Math.round(9.5 * w);
+                var texts = '<text x="' + (padLeft - 7 * w).toFixed(1) + '" y="' + textY + '" text-anchor="middle" font-family="Arial, sans-serif" font-size="' + fontSize + '" font-weight="bold" fill="#0f172a">' + code.charAt(0) + '</text>';
+                for (var k = 0; k < 6; k++) texts += '<text x="' + (padLeft + (3 + k * 7 + 3.5) * w).toFixed(1) + '" y="' + textY + '" text-anchor="middle" font-family="Arial, sans-serif" font-size="' + fontSize + '" font-weight="bold" fill="#0f172a">' + code.charAt(k + 1) + '</text>';
+                for (var m = 0; m < 6; m++) texts += '<text x="' + (padLeft + (50 + m * 7 + 3.5) * w).toFixed(1) + '" y="' + textY + '" text-anchor="middle" font-family="Arial, sans-serif" font-size="' + fontSize + '" font-weight="bold" fill="#0f172a">' + code.charAt(m + 7) + '</text>';
+
+                return '<svg width="' + totalW + '" height="' + svgH + '" viewBox="0 0 ' + totalW + ' ' + svgH + '" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="' + totalW + '" height="' + svgH + '" fill="#ffffff"/>' + rects + texts + '</svg>';
+            }
+
+            function cleanProductName(rawDesc, fallback) {
+                var txt = String(rawDesc || '').trim();
+                if (!txt || txt === 'undefined' || txt === 'null') return fallback || 'Produto de Automação';
+                if (txt.indexOf('>') >= 0) {
+                    var parts = txt.split('>');
+                    var last = parts[parts.length - 1].replace(/^\d{4}\.\d{2}\.\d{2}\s*[-–]*\s*/, '').trim();
+                    if (last && last.toLowerCase() !== 'outros' && last.toLowerCase() !== 'outras') return last;
+                    if (parts.length > 1) return parts[parts.length - 2].replace(/^\d[\d.]*\s*[-–]*\s*/, '').trim();
+                }
+                return txt;
+            }
+
+            var state = {
+                cloudUrl: getStore('macken_v2_cloud_url') || DEFAULT_CLOUD_URL,
+                fedexMatrix: JSON.parse(getStore('macken_v2_fedex') || 'null') || JSON.parse(JSON.stringify(REAL_FEDEX_MATRIX)),
+                catalog: JSON.parse(getStore('macken_v2_catalog') || 'null') || [
+                    { id: 'p-1', ncm: '8538.90.10', descPt: 'Módulo de Entrada Digital SIMATIC ET 200SP (DI 16×24VDC)', marca: 'Siemens', descEn: 'SIMATIC ET 200SP Digital Input Module DI 16x24VDC', descFiscal: 'Circuitos impressos com componentes elétricos ou eletrônicos, montados', ean: '7896812000018', fob: 94.00, peso: 0.06, ii: 18, ipi: 10, pis: 2.10, cofins: 9.65, taxaRealAtiva: false },
+                    { id: 'p-2', ncm: '8537.10.90', descPt: 'Painel Operador IHM SIMATIC HMI KTP700 Basic (Tela 7")', marca: 'Siemens', descEn: 'SIMATIC HMI KTP700 Basic Operator Panel 7"', descFiscal: 'Quadros, painéis, consoles, cabinas, armários e outros suportes para comando elétrico', ean: '7896812000025', fob: 365.00, peso: 0.78, ii: 18, ipi: 10, pis: 2.10, cofins: 9.65, taxaRealAtiva: false },
+                    { id: 'p-3', ncm: '8504.40.90', descPt: 'Fonte Chaveada Industrial 24VCC 10A', marca: 'Macken', descEn: 'Industrial Switching Power Supply 24VDC 10A', descFiscal: 'Conversores estáticos', ean: '7896812000032', fob: 42.50, peso: 0.45, ii: 18, ipi: 10, pis: 2.10, cofins: 9.65, taxaRealAtiva: false }
+                ],
+                parceiros: JSON.parse(getStore('macken_v2_parceiros') || 'null') || [
+                    { id: 'f-1', tipo: 'Fornecedor', nome: 'HUNAN BINGDA INTELLIGENT EQUIPMENT CO., LTD.', doc: 'CHASHKHHXXX', conta: 'Acct: 63003698330 • Changsha, China' },
+                    { id: 'f-2', tipo: 'Fornecedor', nome: 'Shanghai Jinyilai Automation Equipment Co., Ltd', doc: 'SWIFT CHINA', conta: 'Shanghai, China' },
+                    { id: 'c-1', tipo: 'Cliente', nome: 'Cliente Industrial Exemplo Ltda', doc: '00.000.000/0001-00', conta: 'Araguari / MG' }
+                ],
+                centrosCusto: JSON.parse(getStore('macken_v2_cc') || 'null') || [],
+                ncmFila: JSON.parse(getStore('macken_v2_ncm_fila') || 'null') || [],
+                orcamentosSalvos: JSON.parse(getStore('macken_v2_orcamentos') || 'null') || [],
+                orcItems: [
+                    { id: 'oi-1', ncm: '8538.90.10', descPt: 'Módulo de Entrada Digital SIMATIC ET 200SP (DI 16×24VDC)', descEn: 'SIMATIC ET 200SP Digital Input Module', qty: 5, fob: 94.00, peso: 0.06, ii: 18, ipi: 10, pis: 2.10, cofins: 9.65, taxaRealAtiva: false }
+                ],
+                lastViability: null, lastOrcMetrics: null, editingCcId: null, editingCatId: null, editingParcId: null, activeEanCode: ''
+            };
+
+            function normalizeCatalog(list) {
+                return (list || []).map(function (c, i) {
+                    var nomeLimpo = cleanProductName(c.descPt, 'Equipamento Automação ' + (i + 1));
+                    var base12 = '7896812' + String(i + 1).padStart(5, '0');
+                    var eanVal = c.ean || (base12 + calcEan13CheckDigit(base12));
+                    var marcaVal = (c.marca && c.marca !== 'undefined') ? c.marca : (/simatic|siemens/i.test(nomeLimpo) ? 'Siemens' : 'Macken');
+                    return {
+                        id: c.id || ('p-' + Date.now() + '-' + i), ncm: c.ncm || '8536.49.00',
+                        descPt: nomeLimpo, marca: marcaVal,
+                        descEn: (c.descEn && c.descEn !== 'undefined') ? c.descEn : nomeLimpo,
+                        descFiscal: (c.descFiscal && c.descFiscal !== 'undefined') ? c.descFiscal : '',
+                        ean: eanVal, fob: Number(c.fob) || 0, peso: Number(c.peso) || 0.1,
+                        ii: (c.ii != null && c.ii !== '') ? Number(c.ii) : DEFAULT_TAXAS.ii,
+                        ipi: (c.ipi != null && c.ipi !== '') ? Number(c.ipi) : DEFAULT_TAXAS.ipi,
+                        pis: (c.pis != null && c.pis !== '') ? Number(c.pis) : DEFAULT_TAXAS.pis,
+                        cofins: (c.cofins != null && c.cofins !== '') ? Number(c.cofins) : DEFAULT_TAXAS.cofins,
+                        taxaRealAtiva: Boolean(c.taxaRealAtiva)
+                    };
+                });
+            }
+            state.catalog = normalizeCatalog(state.catalog);
+
+            var fmtBRL = function (v) { return (isFinite(v) ? v : 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+            var fmtUSD = function (v) { return 'US$ ' + (isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+            var fmtNum = function (v, d) { return (isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: d || 2, maximumFractionDigits: d || 2 }); };
+            var num = function (id) { var el = document.getElementById(id); return el ? (parseFloat(String(el.value).replace(',', '.')) || 0) : 0; };
+            var setText = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+
+            function toast(msg) {
+                var b = document.getElementById('toast-box');
+                if (!b) return;
+                b.textContent = msg;
+                b.classList.remove('hidden');
+                clearTimeout(b._t);
+                b._t = setTimeout(function () { b.classList.add('hidden'); }, 3200);
+            }
+
+            function setCloudUI(type, txt) {
+                var dot = document.getElementById('cloud-status-dot');
+                setText('cloud-status-text', txt);
+                if (dot) dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (type === 'ok' ? 'bg-emerald-400' : type === 'sync' ? 'bg-amber-400 animate-pulse' : 'bg-rose-500');
+            }
+
+            function saveLocal() {
+                setStore('macken_v2_fedex', JSON.stringify(state.fedexMatrix));
+                setStore('macken_v2_catalog', JSON.stringify(state.catalog));
+                setStore('macken_v2_parceiros', JSON.stringify(state.parceiros));
+                setStore('macken_v2_cc', JSON.stringify(state.centrosCusto));
+                setStore('macken_v2_ncm_fila', JSON.stringify(state.ncmFila));
+                setStore('macken_v2_orcamentos', JSON.stringify(state.orcamentosSalvos));
+            }
+
+            function pushCloud(silent) {
+                saveLocal();
+                if (!state.cloudUrl) return;
+                setCloudUI('sync', 'Salvando...');
+                fetch(state.cloudUrl + '?action=save', {
+                    method: 'POST', mode: 'cors', redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        clientes: state.parceiros.filter(function (p) { return p.tipo === 'Cliente'; }),
+                        fornecedores: state.parceiros.filter(function (p) { return p.tipo === 'Fornecedor'; }),
+                        produtos: state.catalog, centros_custo: state.centrosCusto, fretes: state.fedexMatrix,
+                        orcamentos: state.orcamentosSalvos
+                    })
+                }).then(function (r) { return r.text(); }).then(function () {
+                    setCloudUI('ok', 'Sheets: Sincronizado');
+                    if (!silent) toast('Sincronizado com Google Sheets!');
+                }).catch(function () { setCloudUI('err', 'Sheets: Local'); });
+            }
+
+            function pullCloud(silent) {
+                if (!state.cloudUrl) return;
+                setCloudUI('sync', 'Lendo Sheets...');
+                fetch(state.cloudUrl + '?action=read&_t=' + Date.now(), { method: 'GET', mode: 'cors', redirect: 'follow' })
+                    .then(function (r) { return r.text(); })
+                    .then(function (txt) {
+                        var data = JSON.parse(txt);
+                        if (data && data.status === 'ok') {
+                            if (Array.isArray(data.produtos) && data.produtos.length) state.catalog = normalizeCatalog(data.produtos);
+                            if (Array.isArray(data.centros_custo)) state.centrosCusto = data.centros_custo;
+                            if (Array.isArray(data.fretes) && data.fretes.length) state.fedexMatrix = data.fretes;
+                            if (Array.isArray(data.orcamentos) && data.orcamentos.length) state.orcamentosSalvos = data.orcamentos;
+                            var merged = [];
+                            if (Array.isArray(data.fornecedores)) data.fornecedores.forEach(function (f) { f.tipo = 'Fornecedor'; merged.push(f); });
+                            if (Array.isArray(data.clientes)) data.clientes.forEach(function (c) { c.tipo = 'Cliente'; merged.push(c); });
+                            if (merged.length) state.parceiros = merged;
+                            saveLocal();
+                            refreshAllUI();
+                            setCloudUI('ok', 'Sheets: Sincronizado');
+                            if (!silent) toast('Dados atualizados da planilha!');
+                        }
+                    }).catch(function () { setCloudUI('err', 'Sheets: Local'); });
+            }
+
+            window.switchTab = function (tabName) {
+                TABS.forEach(function (name) {
+                    var el = document.getElementById('tab-' + name);
+                    if (!el) return;
+                    var active = name === tabName;
+                    el.classList.toggle('hidden', !active);
+                    el.style.display = active ? 'block' : 'none';
+                });
+                document.querySelectorAll('.tab-btn').forEach(function (btn) {
+                    var isAct = btn.getAttribute('data-tab') === tabName;
+                    btn.classList.toggle('tab-active', isAct);
+                    if (isAct && btn.scrollIntoView) {
+                        try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
+                    }
+                });
+                if (tabName === 'proposta' || tabName === 'po_china') renderOrcamento();
+                if (tabName === 'mercadolivre') renderMercadoLivre();
+                if (tabName === 'centros_custo') renderCentrosCusto();
+                if (tabName === 'taxas_ncm') puxarTodosNcmsListados(true);
+                if (tabName === 'parceiros') renderParceiros();
+            };
+
+            function calcFedexBRL(taxableKg, srv) {
+                var pts = state.fedexMatrix.slice().sort(function (a, b) { return a.kg - b.kg; });
+                var k = srv || 'ficp';
+                if (taxableKg <= pts[0].kg) return pts[0][k] * (taxableKg / pts[0].kg);
+                for (var i = 0; i < pts.length - 1; i++) {
+                    if (taxableKg >= pts[i].kg && taxableKg <= pts[i + 1].kg) {
+                        var r = (taxableKg - pts[i].kg) / (pts[i + 1].kg - pts[i].kg);
+                        return pts[i][k] + r * (pts[i + 1][k] - pts[i][k]);
+                    }
+                }
+                var ratePerKg = k === 'ficp' ? 79.53 : (k === 'ie' ? 137.14 : 161.11);
+                return taxableKg * ratePerKg;
+            }
+
+            function calcItemNacionalizado(itemCifBrl, itemDespBrl, mod, icmsRate, iiPct, ipiPct, pisPct, cofinsPct) {
+                if (mod === 'rts') {
+                    var iiRts = itemCifBrl * 0.60;
+                    var icmsRts = ((itemCifBrl + iiRts + itemDespBrl) / (1 - icmsRate)) * icmsRate;
+                    return itemCifBrl + iiRts + icmsRts + itemDespBrl + (itemCifBrl * 0.035);
+                }
+                var iiVal = itemCifBrl * ((Number(iiPct) || 0) / 100);
+                var ipiVal = (itemCifBrl + iiVal) * ((Number(ipiPct) || 0) / 100);
+                var pisCofRate = ((Number(pisPct) || 0) + (Number(cofinsPct) || 0)) / 100;
+                var fedVal = iiVal + ipiVal + (itemCifBrl * pisCofRate);
+                var icmsVal = ((itemCifBrl + fedVal + itemDespBrl) / (1 - icmsRate)) * icmsRate;
+                return itemCifBrl + fedVal + icmsVal + itemDespBrl;
+            }
+
+            function runViability() {
+                var usd = num('global-usd') || 6.00;
+                var ufCode = document.getElementById('global-uf').value || 'MG';
+                var icmsRate = (UF_ICMS[ufCode] || 18) / 100;
+                var margemPct = num('sim-margem-alvo');
+                var nfSaidaPct = num('sim-nf-saida');
+
+                document.querySelectorAll('.lbl-margem').forEach(function (el) { el.textContent = fmtNum(margemPct, 0); });
+
+                var valorPiUsd = num('carga-valor-usd');
+                var qtdCaixas = Math.max(1, Math.round(num('carga-qtd-caixas')));
+                var pesoTotalKg = Math.max(0.1, num('carga-peso-kg'));
+                var dimC = Math.max(1, num('carga-dim-c'));
+                var dimL = Math.max(1, num('carga-dim-l'));
+                var dimA = Math.max(1, num('carga-dim-a'));
+
+                var volTotalCm3 = (dimC * dimL * dimA) * qtdCaixas;
+                var pesoCubadoAereo = volTotalCm3 / 5000;
+                var pesoTaxavelAereo = Math.max(0.5, Math.ceil(Math.max(pesoTotalKg, pesoCubadoAereo) * 2) / 2);
+                var cubagemM3 = volTotalCm3 / 1000000;
+
+                setText('carga-valor-brl-lbl', 'Equivalente: ' + fmtBRL(valorPiUsd * usd));
+                setText('carga-peso-taxavel-lbl', 'Taxável FedEx: ' + fmtNum(pesoTaxavelAereo, 1) + ' kg');
+                setText('carga-cubagem-lbl', 'Cubado: ' + fmtNum(pesoCubadoAereo, 2) + ' kg | Marítimo: ' + fmtNum(cubagemM3, 3) + ' m³');
+
+                var exwUsd = document.getElementById('sim-incoterm').value === 'EXW' ? num('sim-exw-usd') : 0;
+                var srv = document.getElementById('sim-fedex-srv').value;
+
+                var manAereo = num('sim-frete-aereo-man');
+                var freteAereoUsd = manAereo > 0 ? manAereo : (calcFedexBRL(pesoTaxavelAereo, srv) / usd);
+
+                var wm = Math.max(cubagemM3, pesoTotalKg / 1000, 1);
+                var rateWm = num('mar-cfg-rate') || 95;
+                var manMar = num('sim-frete-mar-man');
+                var freteMarIntUsd = manMar > 0 ? manMar : (wm * rateWm);
+                var afrmmUsd = freteMarIntUsd * ((num('mar-cfg-afrmm') || 8) / 100);
+                var portosMarBrl = ((num('mar-cfg-origem') || 188) + (num('mar-cfg-dest-usd') || 405)) * usd + (num('mar-cfg-armaz') || 5392.25) + (num('mar-cfg-taxas-brl') || 294.50);
+
+                var iiPct = num('carga-ii-pct') || DEFAULT_TAXAS.ii;
+                var ipiPct = num('carga-ipi-pct') || DEFAULT_TAXAS.ipi;
+                var pisPct = num('carga-pis-pct') || DEFAULT_TAXAS.pis;
+                var cofinsPct = num('carga-cofins-pct') || DEFAULT_TAXAS.cofins;
+
+                var cifRtsUsd = valorPiUsd + exwUsd + freteAereoUsd;
+                var cifRtsBrl = cifRtsUsd * usd;
+                var taxaRtsBrl = num('sim-taxa-rts-brl') || 120;
+                var totRtsBrl = calcItemNacionalizado(cifRtsBrl, taxaRtsBrl, 'rts', icmsRate, 60, 0, 0, 0);
+                var elegivelRts = cifRtsUsd <= 3000;
+
+                var despAereoBrl = num('sim-desp-aereo-brl') || 1520.43;
+                var cifAirFormUsd = valorPiUsd + exwUsd + freteAereoUsd + 20;
+                var totAirFormBrl = calcItemNacionalizado(cifAirFormUsd * usd, despAereoBrl, 'airf', icmsRate, iiPct, ipiPct, pisPct, cofinsPct);
+
+                var cifMarUsd = valorPiUsd + exwUsd + freteMarIntUsd + afrmmUsd + 35;
+                var totMarBrl = calcItemNacionalizado(cifMarUsd * usd, portosMarBrl, 'mar', icmsRate, iiPct, ipiPct, pisPct, cofinsPct);
+
+                var calcB2B = function (custo) { return (custo * (1 + margemPct / 100)) / Math.max(0.1, 1 - nfSaidaPct / 100); };
+
+                setText('rts-total-brl', fmtBRL(totRtsBrl));
+                setText('rts-total-usd', fmtUSD(totRtsBrl / usd));
+                setText('rts-cif', fmtUSD(cifRtsUsd));
+                setText('rts-frete', fmtUSD(freteAereoUsd));
+                setText('rts-impostos', fmtBRL(Math.max(0, totRtsBrl - cifRtsBrl - taxaRtsBrl)));
+                setText('rts-fator', fmtNum(valorPiUsd > 0 ? totRtsBrl / valorPiUsd : 0, 2) + 'x');
+                setText('rts-venda-b2b', fmtBRL(calcB2B(totRtsBrl)));
+                var rtsBadge = document.getElementById('badge-rts-status');
+                if (rtsBadge) {
+                    rtsBadge.textContent = elegivelRts ? 'Elegível (≤ US$ 3k)' : 'BLOQUEADO (> US$ 3k)';
+                    rtsBadge.className = elegivelRts ? 'text-[11px] font-bold text-emerald-700' : 'text-[11px] font-extrabold text-rose-600';
+                }
+
+                setText('airf-total-brl', fmtBRL(totAirFormBrl));
+                setText('airf-total-usd', fmtUSD(totAirFormBrl / usd));
+                setText('airf-cif', fmtUSD(cifAirFormUsd));
+                setText('airf-frete', fmtUSD(freteAereoUsd));
+                setText('airf-impostos', fmtBRL(Math.max(0, totAirFormBrl - (cifAirFormUsd * usd) - despAereoBrl)));
+                setText('airf-fator', fmtNum(valorPiUsd > 0 ? totAirFormBrl / valorPiUsd : 0, 2) + 'x');
+                setText('airf-venda-b2b', fmtBRL(calcB2B(totAirFormBrl)));
+
+                setText('badge-mar-wm', 'Base: ' + fmtNum(wm, 2) + ' W/M');
+                setText('mar-total-brl', fmtBRL(totMarBrl));
+                setText('mar-total-usd', fmtUSD(totMarBrl / usd));
+                setText('mar-frete', fmtUSD(freteMarIntUsd + afrmmUsd));
+                setText('mar-portos', fmtBRL(portosMarBrl));
+                setText('mar-impostos', fmtBRL(Math.max(0, totMarBrl - (cifMarUsd * usd) - portosMarBrl)));
+                setText('mar-fator', fmtNum(valorPiUsd > 0 ? totMarBrl / valorPiUsd : 0, 2) + 'x');
+                setText('mar-venda-b2b', fmtBRL(calcB2B(totMarBrl)));
+
+                var candidatos = [
+                    { key: 'rts', nome: 'Aéreo FedEx + Importação Simplificada (RTS)', custo: totRtsBrl, ok: elegivelRts, cardId: 'card-cen-rts', freteUsd: freteAereoUsd, despBrl: taxaRtsBrl },
+                    { key: 'airf', nome: 'Aéreo FedEx + Importação Formal (DUIMP)', custo: totAirFormBrl, ok: true, cardId: 'card-cen-air-formal', freteUsd: freteAereoUsd, despBrl: despAereoBrl },
+                    { key: 'mar', nome: 'Marítimo LCL (Santos) + Importação Formal', custo: totMarBrl, ok: true, cardId: 'card-cen-mar', freteUsd: freteMarIntUsd + afrmmUsd, despBrl: portosMarBrl }
+                ].filter(function (c) { return c.ok; }).sort(function (a, b) { return a.custo - b.custo; });
+
+                var vencedor = candidatos[0];
+                var segundo = candidatos[1] || vencedor;
+
+                ['card-cen-rts', 'card-cen-air-formal', 'card-cen-mar'].forEach(function (cid) {
+                    var el = document.getElementById(cid);
+                    if (el) el.className = 'bg-white rounded-2xl border-2 border-slate-200 p-5 flex flex-col justify-between transition';
+                });
+                var winCard = document.getElementById(vencedor.cardId);
+                if (winCard) winCard.className = 'bg-emerald-50/30 rounded-2xl border-2 border-emerald-500 ring-2 ring-emerald-400 p-5 flex flex-col justify-between transition';
+
+                setText('duelo-vencedor-titulo', vencedor.nome + ' — ' + fmtBRL(vencedor.custo));
+                setText('duelo-vencedor-sub', 'Economia direta de ' + fmtBRL(Math.max(0, segundo.custo - vencedor.custo)) + ' em relação à segunda opção (' + segundo.nome + ').');
+
+                state.lastViability = {
+                    usd: usd, valorPiUsd: valorPiUsd, qtdCaixas: qtdCaixas, pesoTotalKg: pesoTotalKg,
+                    dimC: dimC, dimL: dimL, dimA: dimA, pesoTaxavelAereo: pesoTaxavelAereo,
+                    iiPct: iiPct, ipiPct: ipiPct, pisPct: pisPct, cofinsPct: cofinsPct,
+                    margemPct: margemPct, nfSaidaPct: nfSaidaPct,
+                    vencedor: vencedor, calcB2B: calcB2B, freteAereoUsd: freteAereoUsd
+                };
+            }
+
+            function renderCatalogSearchResults(query) {
+                var box = document.getElementById('orc-catalog-results');
+                if (!box) return;
+                var q = String(query || '').trim().toLowerCase();
+                var matches = (state.catalog || []).filter(function (c) {
+                    if (!q) return true;
+                    var hay = [c.descPt, c.marca, c.ncm, c.ean, c.descEn].join(' ').toLowerCase();
+                    return hay.indexOf(q) >= 0;
+                }).slice(0, 15);
+
+                if (!matches.length) {
+                    box.innerHTML = '<div class="px-3 py-2.5 text-slate-400 text-xs">Nenhum produto encontrado para "' + escapeHtml(query) + '".</div>';
+                    box.classList.remove('hidden');
+                    return;
+                }
+
+                box.innerHTML = matches.map(function (c) {
+                    return '<button type="button" data-action="orc-pick-catalog" data-id="' + escapeHtml(c.id) + '" ' +
+                        'class="w-full text-left px-3 py-2 hover:bg-amber-50 flex flex-col gap-0.5 transition">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<span class="font-extrabold text-slate-900 truncate">' + escapeHtml(c.descPt) + '</span>' +
+                            '<span class="shrink-0 text-[10px] font-extrabold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">' + escapeHtml(c.marca || 'Macken') + '</span>' +
+                        '</div>' +
+                        '<div class="text-[10px] text-slate-500 flex flex-wrap gap-2">' +
+                            '<span>NCM: <strong>' + escapeHtml(c.ncm) + '</strong></span>' +
+                            '<span>FOB: <strong>' + fmtUSD(c.fob) + '</strong></span>' +
+                            '<span>Peso: <strong>' + fmtNum(c.peso, 2) + ' kg</strong></span>' +
+                            '<span>Real: ' + escapeHtml(c.ii) + '%/' + escapeHtml(c.ipi) + '%/' + escapeHtml(c.pis) + '%/' + escapeHtml(c.cofins) + '%</span>' +
+                        '</div>' +
+                    '</button>';
+                }).join('');
+                box.classList.remove('hidden');
+            }
+
+            function renderRealTaxPanel(metrics, mod, icmsRate) {
+                var holder = document.getElementById('orc-real-tax-summary');
+                if (!holder) return;
+
+                holder.innerHTML = '<table class="w-full min-w-[620px] text-[11px] text-left border-collapse bg-white rounded-lg overflow-hidden">' +
+                    '<thead><tr class="bg-indigo-950 text-white uppercase text-[9px]">' +
+                        '<th class="py-1.5 px-2">Produto / NCM</th>' +
+                        '<th class="py-1.5 px-2 text-right">II Real%</th>' +
+                        '<th class="py-1.5 px-2 text-right">IPI Real%</th>' +
+                        '<th class="py-1.5 px-2 text-right">PIS Real%</th>' +
+                        '<th class="py-1.5 px-2 text-right">COF Real%</th>' +
+                        '<th class="py-1.5 px-2 text-right text-indigo-200">Custo Real Un (R$)</th>' +
+                        '<th class="py-1.5 px-2 text-right text-emerald-300">Custo Real Total (R$)</th>' +
+                    '</tr></thead><tbody class="divide-y divide-indigo-100">' +
+                    metrics.map(function (m, idx) {
+                        var it = m.item;
+                        var custoRealTot = calcItemNacionalizado(m.itemCifBrl, m.itemDespBrl, mod, icmsRate, it.ii, it.ipi, it.pis, it.cofins);
+                        var custoRealUn = custoRealTot / m.q;
+                        return '<tr>' +
+                            '<td class="py-1.5 px-2 font-bold text-slate-900">' + escapeHtml(it.descPt) + ' <span class="text-indigo-700">(' + escapeHtml(it.ncm) + ')</span></td>' +
+                            '<td class="py-1.5 px-2"><input type="number" data-orc-field="ii" data-idx="' + idx + '" value="' + escapeHtml(it.ii) + '" step="0.1" class="w-14 rounded border border-indigo-200 px-1 py-0.5 text-right font-bold"></td>' +
+                            '<td class="py-1.5 px-2"><input type="number" data-orc-field="ipi" data-idx="' + idx + '" value="' + escapeHtml(it.ipi) + '" step="0.1" class="w-14 rounded border border-indigo-200 px-1 py-0.5 text-right font-bold"></td>' +
+                            '<td class="py-1.5 px-2"><input type="number" data-orc-field="pis" data-idx="' + idx + '" value="' + escapeHtml(it.pis != null ? it.pis : 2.10) + '" step="0.05" class="w-14 rounded border border-indigo-200 px-1 py-0.5 text-right font-bold"></td>' +
+                            '<td class="py-1.5 px-2"><input type="number" data-orc-field="cofins" data-idx="' + idx + '" value="' + escapeHtml(it.cofins != null ? it.cofins : 9.65) + '" step="0.05" class="w-14 rounded border border-indigo-200 px-1 py-0.5 text-right font-bold"></td>' +
+                            '<td class="py-1.5 px-2 text-right font-extrabold text-indigo-950">' + fmtBRL(custoRealUn) + '</td>' +
+                            '<td class="py-1.5 px-2 text-right font-extrabold text-emerald-800">' + fmtBRL(custoRealTot) + '</td>' +
+                        '</tr>';
+                    }).join('') + '</tbody></table>';
+            }
+
+            function renderOrcamentosSalvos() {
+                var tbody = document.getElementById('orc-saved-tbody');
+                if (!tbody) return;
+                setText('orc-saved-count', String(state.orcamentosSalvos.length));
+                var q = (document.getElementById('orc-saved-search') ? document.getElementById('orc-saved-search').value : '').trim().toLowerCase();
+                var list = (state.orcamentosSalvos || []).filter(function (o) {
+                    if (!q) return true;
+                    return [o.numero, o.clienteNome, o.modalidade, o.data].join(' ').toLowerCase().indexOf(q) >= 0;
+                });
+
+                tbody.innerHTML = list.length
+                    ? list.map(function (o) {
+                        return '<tr class="hover:bg-slate-50">' +
+                            '<td class="py-2 px-2.5 font-extrabold text-[#0f3f6e]">' + escapeHtml(o.numero) + ' <span class="text-[10px] font-normal text-slate-500">(' + escapeHtml(o.data) + ')</span></td>' +
+                            '<td class="py-2 px-2.5 font-semibold text-slate-800">' + escapeHtml(o.clienteNome || 'Sem cliente') + '</td>' +
+                            '<td class="py-2 px-2.5 uppercase text-[10px] font-bold text-slate-600">' + escapeHtml(o.modalidade) + '</td>' +
+                            '<td class="py-2 px-2.5 text-right font-extrabold text-emerald-700">' + fmtBRL(o.totalBrl || 0) + '</td>' +
+                            '<td class="py-2 px-2.5 text-center whitespace-nowrap">' +
+                                '<button type="button" data-action="orc-load-saved" data-id="' + escapeHtml(o.id) + '" class="bg-[#155896] text-white text-[10px] font-bold px-2 py-1 rounded mr-1">Carregar</button>' +
+                                '<button type="button" data-action="orc-del-saved" data-id="' + escapeHtml(o.id) + '" class="text-rose-600 font-bold px-1">✕</button>' +
+                            '</td>' +
+                            '</tr>';
+                    }).join('')
+                    : '<tr><td colspan="5" class="py-4 text-center text-slate-400">Nenhum orçamento salvo ainda.</td></tr>';
+            }
+
+            function renderOrcamento() {
+                var usd = num('global-usd') || 6.00;
+                var icmsRate = (UF_ICMS[document.getElementById('global-uf').value || 'MG'] || 18) / 100;
+                var mod = document.getElementById('orc-modalidade').value;
+                var freteLoteUsd = num('orc-frete-usd');
+                var despLoteBrl = num('orc-desp-brl');
+                var nfSaidaPct = num('orc-nf-saida');
+                var margemPct = num('orc-margem');
+                var baseTaxaSel = document.getElementById('orc-base-taxa') ? document.getElementById('orc-base-taxa').value : 'padrao';
+
+                var stdIi = num('carga-ii-pct') || DEFAULT_TAXAS.ii;
+                var stdIpi = num('carga-ipi-pct') || DEFAULT_TAXAS.ipi;
+                var stdPis = num('carga-pis-pct') || DEFAULT_TAXAS.pis;
+                var stdCofins = num('carga-cofins-pct') || DEFAULT_TAXAS.cofins;
+
+                var totPeso = 0, totMercUsd = 0;
+                state.orcItems.forEach(function (it) {
+                    var q = Math.max(1, Number(it.qty) || 1);
+                    totPeso += (Number(it.peso) || 0) * q;
+                    totMercUsd += (Number(it.fob) || 0) * q;
+                });
+
+                var metrics = state.orcItems.map(function (it) {
+                    var q = Math.max(1, Number(it.qty) || 1);
+                    var pesoItem = (Number(it.peso) || 0) * q;
+                    var mercItemUsd = (Number(it.fob) || 0) * q;
+                    var share = totPeso > 0 ? (pesoItem / totPeso) : (totMercUsd > 0 ? mercItemUsd / totMercUsd : 1 / state.orcItems.length);
+                    var itemCifBrl = (mercItemUsd + freteLoteUsd * share) * usd;
+                    var itemDespBrl = despLoteBrl * share;
+
+                    var useReal = baseTaxaSel === 'real';
+                    var iiAplicado = useReal ? it.ii : stdIi;
+                    var ipiAplicado = useReal ? it.ipi : stdIpi;
+                    var pisAplicado = useReal ? it.pis : stdPis;
+                    var cofinsAplicado = useReal ? it.cofins : stdCofins;
+
+                    var custoTotalItemBrl = calcItemNacionalizado(itemCifBrl, itemDespBrl, mod, icmsRate, iiAplicado, ipiAplicado, pisAplicado, cofinsAplicado);
+                    var vendaTotalBrl = (custoTotalItemBrl * (1 + margemPct / 100)) / Math.max(0.1, 1 - nfSaidaPct / 100);
+
+                    return {
+                        item: it, q: q, pesoItem: pesoItem, share: share, mercItemUsd: mercItemUsd,
+                        itemCifBrl: itemCifBrl, itemDespBrl: itemDespBrl,
+                        custoTotalBrl: custoTotalItemBrl, custoUnBrl: custoTotalItemBrl / q,
+                        vendaTotalBrl: vendaTotalBrl, vendaUnBrl: vendaTotalBrl / q
+                    };
+                });
+
+                state.lastOrcMetrics = metrics;
+                renderRealTaxPanel(metrics, mod, icmsRate);
+
+                document.getElementById('orc-items-tbody').innerHTML = metrics.map(function (m, idx) {
+                    var it = m.item;
+                    return '<tr class="hover:bg-slate-50">' +
+                        '<td class="py-2 px-1.5"><input type="text" data-orc-field="ncm" data-idx="' + idx + '" value="' + escapeHtml(it.ncm) + '" class="w-full rounded border border-slate-300 px-1.5 py-1 font-bold"></td>' +
+                        '<td class="py-2 px-1.5"><input type="text" data-orc-field="descPt" data-idx="' + idx + '" value="' + escapeHtml(it.descPt) + '" class="w-full rounded border border-slate-300 px-1.5 py-1 font-semibold"></td>' +
+                        '<td class="py-2 px-1.5"><input type="number" data-orc-field="qty" data-idx="' + idx + '" value="' + escapeHtml(it.qty) + '" min="1" class="w-full rounded border border-slate-300 px-1.5 py-1 text-center font-bold"></td>' +
+                        '<td class="py-2 px-1.5"><input type="number" data-orc-field="fob" data-idx="' + idx + '" value="' + escapeHtml(it.fob) + '" step="0.01" class="w-full rounded border border-amber-300 bg-amber-50/40 px-1.5 py-1 text-right font-extrabold"></td>' +
+                        '<td class="py-2 px-1.5"><input type="number" data-orc-field="peso" data-idx="' + idx + '" value="' + escapeHtml(it.peso) + '" step="0.01" class="w-full rounded border border-slate-300 px-1.5 py-1 text-right font-bold"></td>' +
+                        '<td class="py-2 px-2 text-right font-extrabold text-amber-700">' + fmtNum(m.share * 100, 1) + '%</td>' +
+                        '<td class="py-2 px-1.5"><input type="number" data-orc-field="ii" data-idx="' + idx + '" value="' + escapeHtml(it.ii) + '" step="0.1" class="w-full rounded border border-blue-200 px-1 py-1 text-right font-bold text-blue-900"></td>' +
+                        '<td class="py-2 px-1.5"><input type="number" data-orc-field="ipi" data-idx="' + idx + '" value="' + escapeHtml(it.ipi) + '" step="0.1" class="w-full rounded border border-blue-200 px-1 py-1 text-right font-bold text-blue-900"></td>' +
+                        '<td class="py-2 px-2 text-right font-bold text-slate-800">' + fmtBRL(m.custoUnBrl) + '</td>' +
+                        '<td class="py-2 px-2 text-right font-extrabold text-emerald-700">' + fmtBRL(m.vendaUnBrl) + '</td>' +
+                        '<td class="py-2 px-1.5 text-center"><button type="button" data-action="orc-del-item" data-idx="' + idx + '" class="text-rose-600 font-bold">✕</button></td>' +
+                        '</tr>';
+                }).join('');
+
+                var today = new Date().toLocaleDateString('pt-BR');
+                setText('prop-date-lbl', today);
+                setText('po-date-lbl', today);
+
+                var cli = state.parceiros.find(function (p) { return p.id === document.getElementById('sim-cliente-sel').value; });
+                var cliNomeEl = document.getElementById('prop-cli-nome');
+                var cliDocEl = document.getElementById('prop-cli-doc');
+                if (cli && cliNomeEl && !cliNomeEl.value) {
+                    cliNomeEl.value = cli.nome;
+                    if (cliDocEl) cliDocEl.value = cli.doc + ' • ' + cli.conta;
+                }
+
+                var totPropBrl = 0;
+                document.getElementById('prop-cli-tbody').innerHTML = metrics.map(function (m, i) {
+                    totPropBrl += m.vendaTotalBrl;
+                    return '<tr>' +
+                        '<td class="py-3 px-3 text-center font-bold text-slate-600">' + String(i + 1).padStart(2, '0') + '</td>' +
+                        '<td class="py-3 px-3 text-center font-extrabold text-slate-900">' + m.q + '</td>' +
+                        '<td class="py-3 px-3 font-bold text-slate-900">' + escapeHtml(m.item.descPt) + '</td>' +
+                        '<td class="py-3 px-3 text-right text-slate-700">' + fmtUSD(m.vendaUnBrl / usd) + '</td>' +
+                        '<td class="py-3 px-3 text-right font-bold text-slate-800">' + fmtUSD(m.vendaTotalBrl / usd) + '</td>' +
+                        '<td class="py-3 px-3 text-right font-bold text-slate-800">' + fmtBRL(m.vendaUnBrl) + '</td>' +
+                        '<td class="py-3 px-3 text-right font-extrabold text-[#0f3f6e]">' + fmtBRL(m.vendaTotalBrl) + '</td>' +
+                        '</tr>';
+                }).join('');
+                setText('prop-tot-usd', fmtUSD(totPropBrl / usd));
+                setText('prop-tot-brl', fmtBRL(totPropBrl));
+
+                var forn = state.parceiros.find(function (p) { return p.id === document.getElementById('sim-fornecedor-sel').value; });
+                if (forn) {
+                    setText('po-forn-nome', forn.nome);
+                    setText('po-forn-end', forn.conta);
+                    setText('po-forn-banco', 'SWIFT/BIC: ' + forn.doc + ' • ' + forn.conta);
+                }
+                document.getElementById('po-tbody').innerHTML = metrics.map(function (m, i) {
+                    return '<tr>' +
+                        '<td class="py-2.5 px-3">' + (i + 1) + '</td>' +
+                        '<td class="py-2.5 px-3 font-bold">' + escapeHtml(m.item.ncm) + '</td>' +
+                        '<td class="py-2.5 px-3"><strong>' + escapeHtml(m.item.descEn || m.item.descPt) + '</strong><br><span class="text-slate-500">' + escapeHtml(m.item.descPt) + '</span></td>' +
+                        '<td class="py-2.5 px-3 text-center font-bold">' + m.q + '</td>' +
+                        '<td class="py-2.5 px-3 text-right">' + fmtNum(m.pesoItem, 2) + ' kg</td>' +
+                        '<td class="py-2.5 px-3 text-right font-bold">' + fmtUSD(m.item.fob) + '</td>' +
+                        '<td class="py-2.5 px-3 text-right font-extrabold">' + fmtUSD(m.mercItemUsd) + '</td>' +
+                        '</tr>';
+                }).join('');
+                setText('po-tot-peso', fmtNum(totPeso, 2) + ' kg');
+                setText('po-tot-usd', fmtUSD(totMercUsd));
+
+                var icmsRateRes = (UF_ICMS[document.getElementById('global-uf').value || 'MG'] || 18) / 100;
+                var custoPadRes = 0, custoRealRes = 0;
+                metrics.forEach(function (m) {
+                    var cPad = calcItemNacionalizado(m.itemCifBrl, m.itemDespBrl, mod, icmsRateRes, stdIi, stdIpi, stdPis, stdCofins);
+                    var keyNcmRes = normalizarChaveNcm(m.item.ncm);
+                    var salvoRes = (state.ncmFila || []).find(function (f) { return normalizarChaveNcm(f.ncm) === keyNcmRes; });
+                    var iiRes = salvoRes ? salvoRes.ii : (m.item.ii != null ? m.item.ii : stdIi);
+                    var ipiRes = salvoRes ? salvoRes.ipi : (m.item.ipi != null ? m.item.ipi : stdIpi);
+                    var pisRes = salvoRes ? salvoRes.pis : (m.item.pis != null ? m.item.pis : stdPis);
+                    var cofRes = salvoRes ? salvoRes.cofins : (m.item.cofins != null ? m.item.cofins : stdCofins);
+                    var cReal = calcItemNacionalizado(m.itemCifBrl, m.itemDespBrl, mod, icmsRateRes, iiRes, ipiRes, pisRes, cofRes);
+                    custoPadRes += cPad;
+                    custoRealRes += cReal;
+                });
+
+                var difRes = custoRealRes - custoPadRes;
+                var resRealBrl = totPropBrl - custoRealRes;
+                var resMargPct = totPropBrl > 0 ? (resRealBrl / totPropBrl) * 100 : 0;
+
+                setText('orc-resumo-total-impostos', fmtBRL(totPropBrl));
+                setText('orc-resumo-total-impostos-usd', fmtUSD(totPropBrl / usd));
+                setText('orc-resumo-custo-real', fmtBRL(custoRealRes));
+                setText('orc-resumo-dif-real', 'Diferença vs. Padrão: ' + (difRes >= 0 ? '+' : '') + fmtBRL(difRes));
+                setText('orc-resumo-resultado-real', fmtBRL(resRealBrl));
+                setText('orc-resumo-margem-real', 'Margem Real: ' + fmtNum(resMargPct, 1) + '%');
+                renderOrcamentosSalvos();
+            }
+
+            function renderMercadoLivre() {
+                if (!state.lastOrcMetrics) renderOrcamento();
+                var comCla = num('ml-com-classico') / 100, comPre = num('ml-com-premium') / 100;
+                var taxaFixa = num('ml-taxa-fixa'), freteEnvios = num('ml-frete-envios');
+                var das = num('ml-das-pct') / 100, emb = num('ml-emb-brl');
+                var ads = num('ml-ads-pct') / 100, marg = num('ml-margem-alvo') / 100;
+
+                function calcML(custoUn, comRate, margRate) {
+                    var div = Math.max(0.05, 1 - (comRate + das + ads + margRate));
+                    if ((custoUn + emb) / div < 79 && (custoUn + emb + taxaFixa) / div < 79) {
+                        return { preco: (custoUn + emb + taxaFixa) / div, regra: 'Abaixo R$ 79 (+Taxa Fixa)' };
+                    }
+                    return { preco: (custoUn + emb + freteEnvios) / div, regra: '≥ R$ 79 (Frete Envios)' };
+                }
+
+                document.getElementById('ml-table-body').innerHTML = state.lastOrcMetrics.map(function (m) {
+                    var be = calcML(m.custoUnBrl, comCla, 0);
+                    var cla = calcML(m.custoUnBrl, comCla, marg);
+                    var pre = calcML(m.custoUnBrl, comPre, marg);
+                    return '<tr class="hover:bg-slate-50">' +
+                        '<td class="py-3 px-3 font-bold text-slate-900">' + escapeHtml(m.item.descPt) + '</td>' +
+                        '<td class="py-3 px-3 text-right font-semibold text-slate-700">' + fmtBRL(m.custoUnBrl) + '</td>' +
+                        '<td class="py-3 px-3 text-center"><span class="bg-amber-100 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded">' + cla.regra + '</span></td>' +
+                        '<td class="py-3 px-3 text-right font-bold text-slate-500">' + fmtBRL(be.preco) + '</td>' +
+                        '<td class="py-3 px-3 text-right font-extrabold text-amber-700 text-sm">' + fmtBRL(cla.preco) + '</td>' +
+                        '<td class="py-3 px-3 text-right font-extrabold text-emerald-800 text-sm">' + fmtBRL(pre.preco) + '</td>' +
+                        '<td class="py-3 px-3 text-right font-extrabold text-emerald-700">' + fmtBRL(cla.preco * marg) + '</td>' +
+                        '</tr>';
+                }).join('');
+            }
+
+            function renderCentrosCusto() {
+                setText('nav-cc-count', String(state.centrosCusto.length));
+                document.getElementById('cc-table-body').innerHTML = state.centrosCusto.length
+                    ? state.centrosCusto.map(function (cc) {
+                        var custoReal = (cc.cambioBrl || 0) + (cc.freteBrl || 0) + (cc.tributosBrl || 0) + (cc.despBrl || 0) + (cc.nfSaidaBrl || 0);
+                        var lucroReal = (cc.vendidoBrl || 0) - custoReal;
+                        var margemRealPct = cc.vendidoBrl > 0 ? (lucroReal / cc.vendidoBrl) * 100 : 0;
+                        return '<tr class="hover:bg-slate-50">' +
+                            '<td class="py-2.5 px-3 font-extrabold text-slate-900">' + escapeHtml(cc.pi) + '<br><span class="text-[10px] text-slate-500">AWB/BL: ' + escapeHtml(cc.awb || '—') + ' • ' + escapeHtml(cc.data) + '</span></td>' +
+                            '<td class="py-2.5 px-3 font-semibold text-slate-700">' + escapeHtml(cc.cliente) + '<br><span class="text-[10px] text-slate-500">' + escapeHtml(cc.fornecedor) + '</span></td>' +
+                            '<td class="py-2.5 px-3 text-right font-extrabold text-slate-900">' + fmtBRL(cc.vendidoBrl) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right font-bold text-slate-700">' + fmtBRL(custoReal) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right font-extrabold ' + (lucroReal >= 0 ? 'text-emerald-700' : 'text-rose-600') + '">' + fmtBRL(lucroReal) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right font-extrabold ' + (margemRealPct >= 0 ? 'text-amber-700' : 'text-rose-600') + '">' + fmtNum(margemRealPct, 1) + '%</td>' +
+                            '<td class="py-2.5 px-3 text-center"><button type="button" data-action="cc-open-modal" data-id="' + escapeHtml(cc.id) + '" class="bg-[#155896] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Lançar Reais</button></td>' +
+                            '</tr>';
+                    }).join('')
+                    : '<tr><td colspan="7" class="py-6 text-center text-slate-500">Nenhuma PI fechada ainda. Use "Fechar PI (Centro Custo)" na Viabilidade Rápida.</td></tr>';
+            }
+
+            function normalizarChaveNcm(ncmRaw) {
+                return String(ncmRaw || '').replace(/\D/g, '').trim();
+            }
+
+            function registrarNcmNaFila(ncmRaw, descRaw, taxasObj, origem) {
+                var chaveNcm = normalizarChaveNcm(ncmRaw);
+                if (!chaveNcm) return;
+
+                var existing = state.ncmFila.find(function (x) {
+                    return normalizarChaveNcm(x.ncm) === chaveNcm;
+                });
+
+                var iiVal = (taxasObj && taxasObj.ii != null && taxasObj.ii !== '') ? Number(taxasObj.ii) : DEFAULT_TAXAS.ii;
+                var ipiVal = (taxasObj && taxasObj.ipi != null && taxasObj.ipi !== '') ? Number(taxasObj.ipi) : DEFAULT_TAXAS.ipi;
+                var pisVal = (taxasObj && taxasObj.pis != null && taxasObj.pis !== '') ? Number(taxasObj.pis) : DEFAULT_TAXAS.pis;
+                var cofinsVal = (taxasObj && taxasObj.cofins != null && taxasObj.cofins !== '') ? Number(taxasObj.cofins) : DEFAULT_TAXAS.cofins;
+
+                if (!existing) {
+                    state.ncmFila.unshift({
+                        ncm: chaveNcm,
+                        desc: descRaw || ('NCM ' + chaveNcm),
+                        origem: origem || 'Sistema',
+                        status: 'Aguardando Tratamento',
+                        ii: iiVal,
+                        ipi: ipiVal,
+                        pis: pisVal,
+                        cofins: cofinsVal,
+                        atualizadoEm: new Date().toLocaleDateString('pt-BR')
+                    });
+                } else {
+                    if (descRaw && (!existing.desc || existing.desc.indexOf('NCM ') === 0)) {
+                        existing.desc = descRaw;
+                    }
+                    if (origem) {
+                        existing.origem = origem;
+                    }
+                }
+                saveLocal();
+                setText('nav-ncm-fila-count', String(state.ncmFila.length));
+            }
+
+            function puxarTodosNcmsListados(silencioso) {
+                (state.catalog || []).forEach(function (prod) {
+                    var chave = normalizarChaveNcm(prod.ncm);
+                    if (chave) {
+                        registrarNcmNaFila(
+                            chave,
+                            prod.descFiscal || prod.descPt || ('NCM ' + chave),
+                            { ii: prod.ii, ipi: prod.ipi, pis: prod.pis, cofins: prod.cofins },
+                            'Catálogo'
+                        );
+                    }
+                });
+
+                (state.orcItems || []).forEach(function (it) {
+                    var chave = normalizarChaveNcm(it.ncm);
+                    if (chave) {
+                        registrarNcmNaFila(
+                            chave,
+                            it.descPt || ('NCM ' + chave),
+                            { ii: it.ii, ipi: it.ipi, pis: it.pis, cofins: it.cofins },
+                            'Orçamento Atual'
+                        );
+                    }
+                });
+
+                (state.orcamentosSalvos || []).forEach(function (orc) {
+                    (orc.items || []).forEach(function (it) {
+                        var chave = normalizarChaveNcm(it.ncm);
+                        if (chave) {
+                            registrarNcmNaFila(
+                                chave,
+                                it.descPt || ('Orçamento ' + (orc.numero || '')),
+                                { ii: it.ii, ipi: it.ipi, pis: it.pis, cofins: it.cofins },
+                                'Orçamento Salvo'
+                            );
+                        }
+                    });
+                });
+
+                (state.centrosCusto || []).forEach(function (cc) {
+                    var matches = String([cc.pi, cc.awb, cc.cliente, cc.fornecedor].join(' ')).match(/\b\d{4,8}\b/g) || [];
+                    matches.forEach(function (m) {
+                        registrarNcmNaFila(m, 'Referência PI ' + (cc.pi || ''), DEFAULT_TAXAS, 'Centro de Custo');
+                    });
+                });
+
+                renderTaxasNcm();
+                if (!silencioso) {
+                    toast('Todos os NCMs listados foram puxados (' + state.ncmFila.length + ' na lista)!');
+                }
+            }
+
+            function renderResumoValoresReais() {
+                if (!state.lastOrcMetrics) renderOrcamento();
+                var usd = num('global-usd') || 6.00;
+                var icmsRate = (UF_ICMS[document.getElementById('global-uf').value || 'MG'] || 18) / 100;
+                var mod = document.getElementById('orc-modalidade').value;
+                var freteLoteUsd = num('orc-frete-usd');
+                var despLoteBrl = num('orc-desp-brl');
+                var margemPct = num('orc-margem');
+                var nfSaidaPct = num('orc-nf-saida');
+
+                var totPeso = 0, totMercUsd = 0;
+                state.orcItems.forEach(function (it) {
+                    var q = Math.max(1, Number(it.qty) || 1);
+                    totPeso += (Number(it.peso) || 0) * q;
+                    totMercUsd += (Number(it.fob) || 0) * q;
+                });
+
+                var custoPadraoTotal = 0;
+                var vendaPadraoTotal = 0;
+                var custoRealTotal = 0;
+
+                state.orcItems.forEach(function (it) {
+                    var q = Math.max(1, Number(it.qty) || 1);
+                    var pesoItem = (Number(it.peso) || 0) * q;
+                    var mercItemUsd = (Number(it.fob) || 0) * q;
+                    var share = totPeso > 0 ? (pesoItem / totPeso) : (totMercUsd > 0 ? mercItemUsd / totMercUsd : 1 / state.orcItems.length);
+                    var itemCifBrl = (mercItemUsd + freteLoteUsd * share) * usd;
+                    var itemDespBrl = despLoteBrl * share;
+
+                    var cPad = calcItemNacionalizado(itemCifBrl, itemDespBrl, mod, icmsRate, DEFAULT_TAXAS.ii, DEFAULT_TAXAS.ipi, DEFAULT_TAXAS.pis, DEFAULT_TAXAS.cofins);
+                    var vPad = (cPad * (1 + margemPct / 100)) / Math.max(0.1, 1 - nfSaidaPct / 100);
+
+                    var keyNcm = normalizarChaveNcm(it.ncm);
+                    var salvo = state.ncmFila.find(function (f) { return normalizarChaveNcm(f.ncm) === keyNcm; });
+                    var iiR = salvo ? salvo.ii : (it.ii != null ? it.ii : DEFAULT_TAXAS.ii);
+                    var ipiR = salvo ? salvo.ipi : (it.ipi != null ? it.ipi : DEFAULT_TAXAS.ipi);
+                    var pisR = salvo ? salvo.pis : (it.pis != null ? it.pis : DEFAULT_TAXAS.pis);
+                    var cofR = salvo ? salvo.cofins : (it.cofins != null ? it.cofins : DEFAULT_TAXAS.cofins);
+
+                    var cReal = calcItemNacionalizado(itemCifBrl, itemDespBrl, mod, icmsRate, iiR, ipiR, pisR, cofR);
+
+                    custoPadraoTotal += cPad;
+                    vendaPadraoTotal += vPad;
+                    custoRealTotal += cReal;
+                });
+
+                var difCusto = custoRealTotal - custoPadraoTotal;
+                var resultadoRealBrl = vendaPadraoTotal - custoRealTotal;
+                var margemRealPct = vendaPadraoTotal > 0 ? (resultadoRealBrl / vendaPadraoTotal) * 100 : 0;
+
+                setText('ncm-resumo-padrao-venda', fmtBRL(vendaPadraoTotal));
+                setText('ncm-resumo-padrao-custo', 'Custo Padrão: ' + fmtBRL(custoPadraoTotal));
+                setText('ncm-resumo-real-custo', fmtBRL(custoRealTotal));
+                setText('ncm-resumo-real-dif', 'Diferença vs. Padrão: ' + (difCusto >= 0 ? '+' : '') + fmtBRL(difCusto));
+                setText('ncm-resumo-real-margem-brl', fmtBRL(resultadoRealBrl));
+                setText('ncm-resumo-real-margem-pct', 'Margem Real: ' + fmtNum(margemRealPct, 1) + '%');
+            }
+
+            function renderTaxasNcm() {
+                setText('nav-ncm-fila-count', String(state.ncmFila.length));
+
+                var tbody = document.getElementById('ncm-tratamento-tbody');
+                if (tbody) {
+                    tbody.innerHTML = state.ncmFila.length
+                        ? state.ncmFila.map(function (item, idx) {
+                            var tratado = item.status === 'Tratado';
+                            return '<tr class="hover:bg-slate-50">' +
+                                '<td class="py-2.5 px-3 font-extrabold text-[#0f3f6e]">' + escapeHtml(item.ncm) + '</td>' +
+                                '<td class="py-2.5 px-3 font-semibold text-slate-800">' + escapeHtml(item.desc) + '<br><span class="text-[10px] text-slate-500">Origem: ' + escapeHtml(item.origem || 'Sistema') + ' • ' + escapeHtml(item.atualizadoEm || '') + '</span></td>' +
+                                '<td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ' + (tratado ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900') + '">' + escapeHtml(item.status) + '</span></td>' +
+                                '<td class="py-2 px-2 text-right"><input type="number" data-ncm-field="ii" data-idx="' + idx + '" value="' + escapeHtml(item.ii) + '" step="0.1" class="w-16 rounded border border-blue-200 px-1.5 py-1 text-right font-bold"></td>' +
+                                '<td class="py-2 px-2 text-right"><input type="number" data-ncm-field="ipi" data-idx="' + idx + '" value="' + escapeHtml(item.ipi) + '" step="0.1" class="w-16 rounded border border-blue-200 px-1.5 py-1 text-right font-bold"></td>' +
+                                '<td class="py-2 px-2 text-right"><input type="number" data-ncm-field="pis" data-idx="' + idx + '" value="' + escapeHtml(item.pis) + '" step="0.05" class="w-16 rounded border border-blue-200 px-1.5 py-1 text-right font-bold"></td>' +
+                                '<td class="py-2 px-2 text-right"><input type="number" data-ncm-field="cofins" data-idx="' + idx + '" value="' + escapeHtml(item.cofins) + '" step="0.05" class="w-16 rounded border border-blue-200 px-1.5 py-1 text-right font-bold"></td>' +
+                                '<td class="py-2.5 px-3 text-center"><button type="button" data-action="ncm-fila-save" data-idx="' + idx + '" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Salvar Real</button></td>' +
+                                '</tr>';
+                        }).join('')
+                        : '<tr><td colspan="8" class="py-6 text-center text-slate-500">Nenhum NCM na fila ainda. Informe um NCM ou clique em "Puxar Todos os NCMs".</td></tr>';
+                }
+
+                renderResumoValoresReais();
+            }
+
+            function resetCatalogForm() {
+                state.editingCatId = null;
+                ['cat-nome-comercial', 'cat-marca', 'cat-ncm', 'cat-desc-en', 'cat-desc-fiscal'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                document.getElementById('cat-fob').value = '94.00';
+                document.getElementById('cat-peso').value = '0.06';
+                document.getElementById('cat-ii').value = DEFAULT_TAXAS.ii;
+                document.getElementById('cat-ipi').value = DEFAULT_TAXAS.ipi;
+                document.getElementById('cat-pis').value = DEFAULT_TAXAS.pis;
+                document.getElementById('cat-cofins').value = DEFAULT_TAXAS.cofins;
+                document.getElementById('cat-ean').value = generateNextEan13(state.catalog);
+
+                var btnSave = document.getElementById('btn-cat-save');
+                btnSave.textContent = '+ Salvar';
+                btnSave.className = 'flex-1 bg-[#155896] hover:bg-[#0f3f6e] text-white font-extrabold py-2 px-3 rounded-xl';
+                document.getElementById('btn-cat-cancel-edit').classList.add('hidden');
+                document.getElementById('cat-edit-badge').classList.add('hidden');
+                document.getElementById('cat-form-box').className = 'bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 text-xs transition';
+            }
+
+            function resetParceiroForm() {
+                state.editingParcId = null;
+                document.getElementById('parc-tipo').value = 'Fornecedor';
+                document.getElementById('parc-nome').value = '';
+                document.getElementById('parc-doc').value = '';
+                document.getElementById('parc-conta').value = '';
+                var btn = document.getElementById('btn-parc-save');
+                btn.textContent = '+ Salvar Parceiro';
+                btn.className = 'flex-1 bg-[#155896] hover:bg-[#0f3f6e] text-white font-extrabold py-2 px-3 rounded-xl';
+                document.getElementById('btn-parc-cancel-edit').classList.add('hidden');
+                document.getElementById('parc-edit-badge').classList.add('hidden');
+                document.getElementById('parc-form-box').className = 'bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end text-xs transition';
+            }
+
+            function renderParceiros() {
+                var q = (document.getElementById('parc-search') ? document.getElementById('parc-search').value : '').trim().toLowerCase();
+                var filtered = (state.parceiros || []).filter(function (p) {
+                    if (!q) return true;
+                    return [p.tipo, p.nome, p.doc, p.conta].join(' ').toLowerCase().indexOf(q) >= 0;
+                });
+
+                document.getElementById('parc-tbody').innerHTML = filtered.length
+                    ? filtered.map(function (p) {
+                        var isEditing = state.editingParcId === p.id;
+                        return '<tr class="' + (isEditing ? 'bg-amber-50/80' : 'hover:bg-slate-50') + '">' +
+                            '<td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ' + (p.tipo === 'Fornecedor' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900') + '">' + escapeHtml(p.tipo) + '</span></td>' +
+                            '<td class="py-2 px-3 font-bold">' + escapeHtml(p.nome) + '</td>' +
+                            '<td class="py-2 px-3 font-mono">' + escapeHtml(p.doc) + '</td>' +
+                            '<td class="py-2 px-3 text-slate-600">' + escapeHtml(p.conta) + '</td>' +
+                            '<td class="py-2 px-3 text-center whitespace-nowrap">' +
+                                '<button type="button" data-action="parc-edit" data-id="' + escapeHtml(p.id) + '" class="bg-[#155896] hover:bg-[#0f3f6e] text-white text-[11px] font-bold px-2 py-1 rounded mr-1">✎ Editar</button>' +
+                                '<button type="button" data-action="parc-del" data-id="' + escapeHtml(p.id) + '" class="text-rose-600 font-bold px-1" title="Excluir">✕</button>' +
+                            '</td>' +
+                            '</tr>';
+                    }).join('')
+                    : '<tr><td colspan="5" class="py-5 text-center text-slate-500">Nenhum parceiro encontrado.</td></tr>';
+            }
+
+            function refreshAllUI() {
+                setText('nav-cat-count', String(state.catalog.length));
+                setText('nav-parc-count', String(state.parceiros.length));
+                setText('nav-cc-count', String(state.centrosCusto.length));
+                setText('nav-ncm-fila-count', String(state.ncmFila.length));
+
+                var forns = state.parceiros.filter(function (p) { return p.tipo === 'Fornecedor'; });
+                var clis = state.parceiros.filter(function (p) { return p.tipo === 'Cliente'; });
+                document.getElementById('sim-fornecedor-sel').innerHTML = forns.map(function (f) { return '<option value="' + escapeHtml(f.id) + '">' + escapeHtml(f.nome) + '</option>'; }).join('');
+                document.getElementById('sim-cliente-sel').innerHTML = clis.map(function (c) { return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.nome) + '</option>'; }).join('');
+
+                document.getElementById('mat-fedex-tbody').innerHTML = state.fedexMatrix.map(function (p) {
+                    return '<tr>' +
+                        '<td class="py-2 px-2.5 font-semibold">' + escapeHtml(p.dim || 'Personalizado') + '</td>' +
+                        '<td class="py-2 px-2.5 text-right font-extrabold text-purple-900">' + fmtNum(p.kg, 1) + ' kg</td>' +
+                        '<td class="py-2 px-2.5 text-right font-bold">' + fmtBRL(p.ficp) + '</td>' +
+                        '<td class="py-2 px-2.5 text-right">' + fmtBRL(p.ie) + '</td>' +
+                        '<td class="py-2 px-2.5 text-right">' + fmtBRL(p.ip) + '</td>' +
+                        '</tr>';
+                }).join('');
+
+                var eanInput = document.getElementById('cat-ean');
+                if (eanInput && !eanInput.value && !state.editingCatId) {
+                    eanInput.value = generateNextEan13(state.catalog);
+                }
+
+                document.getElementById('cat-tbody').innerHTML = state.catalog.map(function (c) {
+                    var isEditing = state.editingCatId === c.id;
+                    return '<tr class="' + (isEditing ? 'bg-amber-50/80' : 'hover:bg-slate-50') + '">' +
+                        '<td class="py-2.5 px-3 font-extrabold text-[#0f3f6e] align-top">' + escapeHtml(c.ncm) + '</td>' +
+                        '<td class="py-2.5 px-3 align-top">' +
+                            '<div class="flex flex-wrap items-center gap-1.5">' +
+                                '<span class="font-extrabold text-slate-900 text-xs">' + escapeHtml(c.descPt) + '</span>' +
+                                '<span class="bg-slate-200 text-slate-800 text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">' + escapeHtml(c.marca || 'Macken') + '</span>' +
+                            '</div>' +
+                            '<div class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(c.descEn || '') + '</div>' +
+                            (c.descFiscal ? '<div class="text-[10px] text-indigo-700 mt-0.5 line-clamp-1" title="' + escapeHtml(c.descFiscal) + '">Fiscal NCM: ' + escapeHtml(c.descFiscal) + '</div>' : '') +
+                        '</td>' +
+                        '<td class="py-2 px-3 text-center align-top">' +
+                            '<div class="inline-flex flex-col items-center">' + renderEan13Svg(c.ean, 1.2) +
+                            '<button type="button" data-action="ean-open-modal" data-id="' + escapeHtml(c.id) + '" class="text-[10px] font-bold text-[#155896] hover:underline mt-0.5">Visualizar / Imprimir Etiqueta</button></div>' +
+                        '</td>' +
+                        '<td class="py-2.5 px-3 text-right align-top">' + fmtNum(c.peso, 2) + ' kg</td>' +
+                        '<td class="py-2.5 px-3 text-right font-bold align-top">' + fmtUSD(c.fob) + '</td>' +
+                        '<td class="py-2.5 px-3 text-right text-blue-800 font-bold align-top">' + escapeHtml(c.ii) + '% / ' + escapeHtml(c.ipi) + '% / ' + escapeHtml(c.pis) + '% / ' + escapeHtml(c.cofins) + '%</td>' +
+                        '<td class="py-2.5 px-3 text-center align-top whitespace-nowrap">' +
+                            '<button type="button" data-action="cat-edit" data-id="' + escapeHtml(c.id) + '" class="bg-[#155896] hover:bg-[#0f3f6e] text-white text-[11px] font-bold px-2 py-1 rounded mr-1">✎ Editar</button>' +
+                            '<button type="button" data-action="cat-to-orc" data-id="' + escapeHtml(c.id) + '" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold px-2 py-1 rounded mr-1">+ Orçamento</button>' +
+                            '<button type="button" data-action="cat-del" data-id="' + escapeHtml(c.id) + '" class="text-rose-600 font-bold px-1" title="Excluir">✕</button>' +
+                        '</td>' +
+                        '</tr>';
+                }).join('');
+
+                renderParceiros();
+                runViability();
+                renderOrcamento();
+                renderCentrosCusto();
+                puxarTodosNcmsListados(true);
+            }
+
+            function handleAction(act, btn) {
+                var v = state.lastViability;
+                if (act === 'set-usd') {
+                    document.getElementById('global-usd').value = btn.getAttribute('data-val');
+                    runViability();
+                    renderOrcamento();
+                    renderTaxasNcm();
+                } else if (act === 'print-doc') {
+                    var activeSection = document.querySelector('main > section:not(.hidden)');
+                    var target = activeSection ? activeSection.querySelector('.print-target') : null;
+                    if (!target) {
+                        if (typeof window.switchTab === 'function') window.switchTab('proposta');
+                        activeSection = document.getElementById('tab-proposta');
+                        target = activeSection ? activeSection.querySelector('.print-target') : null;
+                    }
+                    if (activeSection) {
+                        activeSection.classList.remove('hidden');
+                        activeSection.style.display = 'block';
+                    }
+                    var opened = false;
+                    if (target) {
+                        var win = window.open('', '_blank', 'width=850,height=950');
+                        if (win) {
+                            opened = true;
+                            win.document.write(
+                                '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+                                '<title>Impressão — Macken Automação</title>' +
+                                '<script src="https://cdn.tailwindcss.com"><\/script>' +
+                                '<style>@page{size:A4 portrait;margin:10mm;}body{font-family:Inter,Arial,sans-serif;background:#fff;color:#0f172a;padding:16px;}</style>' +
+                                '</head><body>' + target.outerHTML + '</body></html>'
+                            );
+                            win.document.close();
+                            win.focus();
+                            setTimeout(function () { try { win.print(); } catch (e) {} }, 350);
+                        }
+                    }
+                    if (!opened) {
+                        setTimeout(function () {
+                            try { window.print(); } catch (e) {
+                                toast('Use a opção Compartilhar → Imprimir do navegador.');
+                            }
+                        }, 80);
+                    }
+                } else if (act === 'sim-toggle-params') {
+                    document.getElementById('sim-params-drawer').classList.toggle('hidden');
+                } else if (act === 'gerar-orcamento-da-carga') {
+                    runViability();
+                    v = state.lastViability;
+                    document.getElementById('orc-modalidade').value = v.vencedor.key;
+                    document.getElementById('orc-frete-usd').value = v.vencedor.freteUsd.toFixed(2);
+                    document.getElementById('orc-desp-brl').value = v.vencedor.despBrl.toFixed(2);
+                    document.getElementById('orc-nf-saida').value = v.nfSaidaPct;
+                    document.getElementById('orc-margem').value = v.margemPct;
+
+                    var cliSel = document.getElementById('sim-cliente-sel');
+                    var cliObj = cliSel ? state.parceiros.find(function (p) { return p.id === cliSel.value; }) : null;
+                    if (cliObj) {
+                        var cliNomeEl = document.getElementById('prop-cli-nome');
+                        var cliDocEl = document.getElementById('prop-cli-doc');
+                        if (cliNomeEl) cliNomeEl.value = cliObj.nome || '';
+                        if (cliDocEl) cliDocEl.value = (cliObj.doc || '') + (cliObj.conta ? (' • ' + cliObj.conta) : '');
+                    }
+
+                    var piRef = document.getElementById('sim-doc-pi').value || 'Importação';
+                    state.orcItems = [{
+                        id: 'oi-' + Date.now(), ncm: '8537.10.20',
+                        descPt: 'Lote de Equipamentos de Automação (PI ' + piRef + ')',
+                        descEn: 'Industrial Automation Equipment Lot',
+                        qty: 1, fob: v.valorPiUsd, peso: v.pesoTotalKg,
+                        ii: v.iiPct, ipi: v.ipiPct, pis: v.pisPct, cofins: v.cofinsPct, taxaRealAtiva: false
+                    }];
+
+                    renderOrcamento();
+                    puxarTodosNcmsListados(true);
+                    window.switchTab('proposta');
+                    toast('Cliente e dados da carga enviados para o Orçamento!');
+                } else if (act === 'orc-save') {
+                    if (!state.lastOrcMetrics) renderOrcamento();
+                    var totBrl = (state.lastOrcMetrics || []).reduce(function (acc, m) { return acc + (m.vendaTotalBrl || 0); }, 0);
+                    var numProp = (document.getElementById('prop-num').value || '').trim() || ('PROP-' + Date.now());
+                    var cliNome = (document.getElementById('prop-cli-nome').value || '').trim();
+                    var cliDoc = (document.getElementById('prop-cli-doc').value || '').trim();
+                    state.orcamentosSalvos.unshift({
+                        id: 'orc-' + Date.now(),
+                        numero: numProp,
+                        data: new Date().toLocaleDateString('pt-BR'),
+                        clienteNome: cliNome,
+                        clienteDoc: cliDoc,
+                        modalidade: document.getElementById('orc-modalidade').value,
+                        freteUsd: num('orc-frete-usd'),
+                        despBrl: num('orc-desp-brl'),
+                        nfSaida: num('orc-nf-saida'),
+                        margem: num('orc-margem'),
+                        baseTaxa: document.getElementById('orc-base-taxa') ? document.getElementById('orc-base-taxa').value : 'padrao',
+                        items: JSON.parse(JSON.stringify(state.orcItems)),
+                        totalBrl: +totBrl.toFixed(2)
+                    });
+                    saveLocal();
+                    renderOrcamentosSalvos();
+                    pushCloud(true);
+                    toast('Orçamento ' + numProp + ' salvo!');
+                } else if (act === 'orc-load-saved') {
+                    var sOrc = state.orcamentosSalvos.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+                    if (sOrc) {
+                        document.getElementById('prop-num').value = sOrc.numero || '';
+                        document.getElementById('prop-cli-nome').value = sOrc.clienteNome || '';
+                        document.getElementById('prop-cli-doc').value = sOrc.clienteDoc || '';
+                        document.getElementById('orc-modalidade').value = sOrc.modalidade || 'airf';
+                        document.getElementById('orc-frete-usd').value = sOrc.freteUsd || 0;
+                        document.getElementById('orc-desp-brl').value = sOrc.despBrl || 0;
+                        document.getElementById('orc-nf-saida').value = sOrc.nfSaida != null ? sOrc.nfSaida : 6;
+                        document.getElementById('orc-margem').value = sOrc.margem != null ? sOrc.margem : 25;
+                        if (document.getElementById('orc-base-taxa') && sOrc.baseTaxa) document.getElementById('orc-base-taxa').value = sOrc.baseTaxa;
+                        state.orcItems = JSON.parse(JSON.stringify(sOrc.items || []));
+                        renderOrcamento();
+                        puxarTodosNcmsListados(true);
+                        toast('Orçamento ' + sOrc.numero + ' carregado!');
+                    }
+                } else if (act === 'orc-del-saved') {
+                    state.orcamentosSalvos = state.orcamentosSalvos.filter(function (x) { return x.id !== btn.getAttribute('data-id'); });
+                    saveLocal();
+                    renderOrcamentosSalvos();
+                    pushCloud(true);
+                    toast('Orçamento removido.');
+                } else if (act === 'orc-add-item') {
+                    state.orcItems.push({
+                        id: 'oi-' + Date.now(), ncm: '8536.49.00', descPt: 'Novo Componente Industrial',
+                        descEn: 'Industrial Component', qty: 1, fob: 50.00, peso: 0.5,
+                        ii: DEFAULT_TAXAS.ii, ipi: DEFAULT_TAXAS.ipi, pis: DEFAULT_TAXAS.pis, cofins: DEFAULT_TAXAS.cofins, taxaRealAtiva: false
+                    });
+                    registrarNcmNaFila('85364900', 'Novo Componente Industrial', DEFAULT_TAXAS, 'Orçamento');
+                    renderOrcamento();
+                } else if (act === 'orc-pick-catalog') {
+                    var pPick = state.catalog.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+                    if (pPick) {
+                        state.orcItems.push({
+                            id: 'oi-' + Date.now(), ncm: pPick.ncm, descPt: pPick.descPt, descEn: pPick.descEn,
+                            qty: 1, fob: pPick.fob, peso: pPick.peso,
+                            ii: pPick.ii, ipi: pPick.ipi, pis: pPick.pis, cofins: pPick.cofins, taxaRealAtiva: pPick.taxaRealAtiva
+                        });
+                        registrarNcmNaFila(pPick.ncm, pPick.descFiscal || pPick.descPt, { ii: pPick.ii, ipi: pPick.ipi, pis: pPick.pis, cofins: pPick.cofins }, 'Orçamento');
+                        renderOrcamento();
+                        toast('Adicionado: ' + pPick.descPt);
+                    }
+                    var inp = document.getElementById('orc-catalog-search');
+                    var box = document.getElementById('orc-catalog-results');
+                    if (inp) inp.value = '';
+                    if (box) box.classList.add('hidden');
+                } else if (act === 'orc-del-item') {
+                    if (state.orcItems.length > 1) {
+                        state.orcItems.splice(parseInt(btn.getAttribute('data-idx'), 10), 1);
+                        renderOrcamento();
+                    }
+                } else if (act === 'ncm-fila-sync-orc') {
+                    puxarTodosNcmsListados(false);
+                } else if (act === 'ncm-fila-save') {
+                    var idxFila = parseInt(btn.getAttribute('data-idx'), 10);
+                    var reg = state.ncmFila[idxFila];
+                    if (reg) {
+                        reg.status = 'Tratado';
+                        reg.atualizadoEm = new Date().toLocaleDateString('pt-BR');
+                        state.orcItems.forEach(function (it) {
+                            if (normalizarChaveNcm(it.ncm) === normalizarChaveNcm(reg.ncm)) {
+                                it.ii = reg.ii;
+                                it.ipi = reg.ipi;
+                                it.pis = reg.pis;
+                                it.cofins = reg.cofins;
+                            }
+                        });
+                        saveLocal();
+                        renderTaxasNcm();
+                        renderOrcamento();
+                        toast('Taxas reais do NCM ' + reg.ncm + ' guardadas!');
+                    }
+                } else if (act === 'sim-copy-fedex-quote') {
+                    if (!v) return;
+                    var txt = v.qtdCaixas + ' Caixa(s) ' + v.dimC + 'x' + v.dimL + 'x' + v.dimA + ' cm | Peso Real: ' + fmtNum(v.pesoTotalKg, 1) + ' kg | Taxável: ' + fmtNum(v.pesoTaxavelAereo, 1) + ' kg | Araguari/MG CEP 38446-235';
+                    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+                    toast('Dados da carga copiados para cotar na FedEx!');
+                } else if (act === 'sim-save-to-matrix') {
+                    if (!v) return;
+                    var brl = v.freteAereoUsd * v.usd;
+                    state.fedexMatrix.push({ dim: v.qtdCaixas + 'x ' + v.dimC + '×' + v.dimL + '×' + v.dimA + ' cm', pesoReal: v.pesoTotalKg, kg: v.pesoTaxavelAereo, ficp: +brl.toFixed(2), ie: +(brl * 1.15).toFixed(2), ip: +(brl * 1.35).toFixed(2) });
+                    refreshAllUI();
+                    pushCloud(true);
+                    toast('Curva de ' + v.pesoTaxavelAereo + ' kg salva na Matriz FedEx!');
+                } else if (act === 'flow-close-pi') {
+                    runViability();
+                    v = state.lastViability;
+                    var piNum = document.getElementById('sim-doc-pi').value || ('PI-' + (state.centrosCusto.length + 1));
+                    var forn = state.parceiros.find(function (p) { return p.id === document.getElementById('sim-fornecedor-sel').value; });
+                    var cli = state.parceiros.find(function (p) { return p.id === document.getElementById('sim-cliente-sel').value; });
+                    var vendido = v.calcB2B(v.vencedor.custo);
+                    state.centrosCusto.unshift({
+                        id: 'cc-' + Date.now(), pi: piNum, awb: document.getElementById('sim-doc-awb').value || '',
+                        data: new Date().toLocaleDateString('pt-BR'),
+                        cliente: cli ? cli.nome : 'Cliente Brasil', fornecedor: forn ? forn.nome : 'Fornecedor China',
+                        vendidoBrl: +vendido.toFixed(2), cambioBrl: +(v.valorPiUsd * v.usd).toFixed(2),
+                        freteBrl: +(v.vencedor.freteUsd * v.usd).toFixed(2), tributosBrl: +(v.vencedor.custo * 0.42).toFixed(2),
+                        despBrl: +v.vencedor.despBrl.toFixed(2), nfSaidaBrl: +(vendido * (v.nfSaidaPct / 100)).toFixed(2)
+                    });
+                    window.switchTab('centros_custo');
+                    pushCloud(true);
+                    toast('Centro de Custo ' + piNum + ' criado!');
+                } else if (act === 'cc-open-modal') {
+                    var cc = state.centrosCusto.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+                    if (!cc) return;
+                    state.editingCcId = cc.id;
+                    setText('cc-modal-title', 'Fechamento Real — ' + cc.pi);
+                    document.getElementById('cc-edit-vendido').value = cc.vendidoBrl || 0;
+                    document.getElementById('cc-edit-cambio').value = cc.cambioBrl || 0;
+                    document.getElementById('cc-edit-frete').value = cc.freteBrl || 0;
+                    document.getElementById('cc-edit-tributos').value = cc.tributosBrl || 0;
+                    document.getElementById('cc-edit-desp').value = cc.despBrl || 0;
+                    document.getElementById('cc-edit-nfsaida').value = cc.nfSaidaBrl || 0;
+                    document.getElementById('cc-detail-modal').classList.remove('hidden');
+                } else if (act === 'cc-close-modal') {
+                    document.getElementById('cc-detail-modal').classList.add('hidden');
+                } else if (act === 'cc-save-modal') {
+                    var ccEdit = state.centrosCusto.find(function (x) { return x.id === state.editingCcId; });
+                    if (ccEdit) {
+                        ccEdit.vendidoBrl = num('cc-edit-vendido');
+                        ccEdit.cambioBrl = num('cc-edit-cambio');
+                        ccEdit.freteBrl = num('cc-edit-frete');
+                        ccEdit.tributosBrl = num('cc-edit-tributos');
+                        ccEdit.despBrl = num('cc-edit-desp');
+                        ccEdit.nfSaidaBrl = num('cc-edit-nfsaida');
+                    }
+                    document.getElementById('cc-detail-modal').classList.add('hidden');
+                    renderCentrosCusto();
+                    pushCloud(true);
+                    toast('Lucro Líquido Real atualizado!');
+                } else if (act === 'cat-gen-ean') {
+                    var novoEan = generateNextEan13(state.catalog);
+                    document.getElementById('cat-ean').value = novoEan;
+                    toast('Código EAN-13 gerado: ' + novoEan);
+                } else if (act === 'ean-open-modal') {
+                    var prod = state.catalog.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+                    if (!prod) return;
+                    state.activeEanCode = prod.ean;
+                    setText('barcode-prod-title', prod.descPt);
+                    setText('barcode-marca-lbl', 'MARCA: ' + (prod.marca || 'MACKEN').toUpperCase());
+                    document.getElementById('barcode-svg-holder').innerHTML = renderEan13Svg(prod.ean, 2.0);
+                    document.getElementById('barcode-modal').classList.remove('hidden');
+                } else if (act === 'ean-close-modal') {
+                    document.getElementById('barcode-modal').classList.add('hidden');
+                } else if (act === 'ean-copy-code') {
+                    if (navigator.clipboard) navigator.clipboard.writeText(state.activeEanCode);
+                    toast('Código EAN-13 copiado: ' + state.activeEanCode);
+                } else if (act === 'ean-print-label') {
+                    var w = window.open('', '_blank', 'width=440,height=380');
+                    if (w) {
+                        w.document.title = 'Etiqueta Macken';
+                        var style = w.document.createElement('style');
+                        style.textContent = '@page{margin:5mm;}body{font-family:Arial,sans-serif;text-align:center;margin:0;padding:12px;}';
+                        w.document.head.appendChild(style);
+                        var box = w.document.createElement('div');
+                        box.style.cssText = 'border:2px solid #0f172a;border-radius:10px;padding:16px 20px;display:inline-flex;flex-direction:column;align-items:center;gap:8px;background:#ffffff;';
+                        box.innerHTML = document.getElementById('barcode-preview-box').innerHTML;
+                        w.document.body.appendChild(box);
+                        w.focus();
+                        w.print();
+                        w.close();
+                    }
+                } else if (act === 'cat-fetch-siscomex') {
+                    var ncm = document.getElementById('cat-ncm').value.replace(/\D/g, '');
+                    if (ncm.length < 4) { toast('Informe ao menos 4 dígitos para consultar no Siscomex.'); return; }
+                    registrarNcmNaFila(ncm, document.getElementById('cat-desc-fiscal').value || document.getElementById('cat-nome-comercial').value, {
+                        ii: num('cat-ii'), ipi: num('cat-ipi'), pis: num('cat-pis'), cofins: num('cat-cofins')
+                    }, 'Siscomex');
+                    renderTaxasNcm();
+                    toast('Consultando NCM ' + ncm + '...');
+                    fetch(state.cloudUrl + '?action=ncm&ncm=' + ncm)
+                        .then(function (r) { return r.json(); })
+                        .then(function (j) {
+                            if (j && j.status === 'ok') {
+                                document.getElementById('cat-ncm').value = j.ncm || ncm;
+                                if (j.descricao) document.getElementById('cat-desc-fiscal').value = j.descricao;
+                                var nomeInp = document.getElementById('cat-nome-comercial');
+                                if (!nomeInp.value.trim() && j.descricao) nomeInp.value = cleanProductName(j.descricao, '');
+
+                                var aliq = j.aliquotas || j.taxas || j;
+                                var hasTaxData = (aliq.ii != null && aliq.ii !== '') ||
+                                                 (aliq.ipi != null && aliq.ipi !== '') ||
+                                                 (aliq.pis != null && aliq.pis !== '') ||
+                                                 (aliq.cofins != null && aliq.cofins !== '');
+
+                                document.getElementById('cat-ii').value = (aliq.ii != null && aliq.ii !== '') ? aliq.ii : DEFAULT_TAXAS.ii;
+                                document.getElementById('cat-ipi').value = (aliq.ipi != null && aliq.ipi !== '') ? aliq.ipi : DEFAULT_TAXAS.ipi;
+                                document.getElementById('cat-pis').value = (aliq.pis != null && aliq.pis !== '') ? aliq.pis : DEFAULT_TAXAS.pis;
+                                document.getElementById('cat-cofins').value = (aliq.cofins != null && aliq.cofins !== '') ? aliq.cofins : DEFAULT_TAXAS.cofins;
+
+                                registrarNcmNaFila(j.ncm || ncm, j.descricao || nomeInp.value, {
+                                    ii: document.getElementById('cat-ii').value,
+                                    ipi: document.getElementById('cat-ipi').value,
+                                    pis: document.getElementById('cat-pis').value,
+                                    cofins: document.getElementById('cat-cofins').value
+                                }, 'Siscomex');
+                                renderTaxasNcm();
+
+                                if (hasTaxData) {
+                                    toast('NCM localizado com taxas da consulta!');
+                                } else {
+                                    toast('NCM localizado! Base sem taxas: aplicadas taxas padrão para conferência.');
+                                }
+                            } else {
+                                toast((j && j.message) || 'NCM não encontrado na consulta. Preencha manualmente.');
+                            }
+                        }).catch(function () {
+                            toast('Erro ao consultar NCM. Verifique a conexão ou preencha manualmente.');
+                        });
+                } else if (act === 'cat-edit') {
+                    var pEdit = state.catalog.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+                    if (!pEdit) return;
+                    state.editingCatId = pEdit.id;
+                    document.getElementById('cat-nome-comercial').value = pEdit.descPt || '';
+                    document.getElementById('cat-marca').value = pEdit.marca || '';
+                    document.getElementById('cat-ncm').value = pEdit.ncm || '';
+                    document.getElementById('cat-ean').value = pEdit.ean || '';
+                    document.getElementById('cat-fob').value = pEdit.fob || 0;
+                    document.getElementById('cat-peso').value = pEdit.peso || 0.1;
+                    document.getElementById('cat-desc-en').value = pEdit.descEn || '';
+                    document.getElementById('cat-desc-fiscal').value = pEdit.descFiscal || '';
+                    document.getElementById('cat-ii').value = pEdit.ii != null ? pEdit.ii : DEFAULT_TAXAS.ii;
+                    document.getElementById('cat-ipi').value = pEdit.ipi != null ? pEdit.ipi : DEFAULT_TAXAS.ipi;
+                    document.getElementById('cat-pis').value = pEdit.pis != null ? pEdit.pis : DEFAULT_TAXAS.pis;
+                    document.getElementById('cat-cofins').value = pEdit.cofins != null ? pEdit.cofins : DEFAULT_TAXAS.cofins;
+
+                    var btnSave = document.getElementById('btn-cat-save');
+                    btnSave.textContent = '✓ Atualizar';
+                    btnSave.className = 'flex-1 bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2 px-3 rounded-xl';
+                    document.getElementById('btn-cat-cancel-edit').classList.remove('hidden');
+                    document.getElementById('cat-edit-badge').classList.remove('hidden');
+                    document.getElementById('cat-form-box').className = 'bg-amber-50/70 p-4 rounded-xl border-2 border-amber-400 space-y-3 text-xs transition';
+                    refreshAllUI();
+                    document.getElementById('cat-nome-comercial').focus();
+                } else if (act === 'cat-cancel-edit') {
+                    resetCatalogForm();
+                    refreshAllUI();
+                } else if (act === 'cat-save') {
+                    var nomeCom = document.getElementById('cat-nome-comercial').value.trim();
+                    if (!nomeCom) { toast('Preencha o Nome Comercial Real do produto.'); return; }
+                    var eanVal = document.getElementById('cat-ean').value.replace(/\D/g, '');
+                    if (eanVal.length === 12) eanVal += calcEan13CheckDigit(eanVal);
+                    if (eanVal.length !== 13) eanVal = generateNextEan13(state.catalog);
+
+                    var itemData = {
+                        id: state.editingCatId || ('p-' + Date.now()),
+                        ncm: document.getElementById('cat-ncm').value || '8536.49.00',
+                        descPt: nomeCom,
+                        marca: document.getElementById('cat-marca').value.trim() || 'Macken',
+                        descEn: document.getElementById('cat-desc-en').value.trim() || nomeCom,
+                        descFiscal: document.getElementById('cat-desc-fiscal').value.trim(),
+                        ean: eanVal,
+                        fob: num('cat-fob'),
+                        peso: num('cat-peso') || 0.1,
+                        ii: num('cat-ii'),
+                        ipi: num('cat-ipi'),
+                        pis: num('cat-pis'),
+                        cofins: num('cat-cofins'),
+                        taxaRealAtiva: true
+                    };
+
+                    if (state.editingCatId) {
+                        var idxEdit = state.catalog.findIndex(function (x) { return x.id === state.editingCatId; });
+                        if (idxEdit >= 0) state.catalog[idxEdit] = itemData;
+                        toast('Produto atualizado com taxas reais!');
+                    } else {
+                        state.catalog.unshift(itemData);
+                        toast('Produto salvo com EAN-13 ' + eanVal + '!');
+                    }
+                    registrarNcmNaFila(itemData.ncm, itemData.descFiscal || itemData.descPt, {
+                        ii: itemData.ii, ipi: itemData.ipi, pis: itemData.pis, cofins: itemData.cofins
+                    }, 'Catálogo');
+                    resetCatalogForm();
+                    refreshAllUI();
+                    pushCloud(true);
+                } else if (act === 'cat-to-orc') {
+                    var p = state.catalog.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+                    if (p) {
+                        state.orcItems.push({
+                            id: 'oi-' + Date.now(), ncm: p.ncm, descPt: p.descPt, descEn: p.descEn,
+                            qty: 1, fob: p.fob, peso: p.peso,
+                            ii: p.ii, ipi: p.ipi, pis: p.pis, cofins: p.cofins, taxaRealAtiva: p.taxaRealAtiva
+                        });
+                        registrarNcmNaFila(p.ncm, p.descFiscal || p.descPt, { ii: p.ii, ipi: p.ipi, pis: p.pis, cofins: p.cofins }, 'Orçamento');
+                        window.switchTab('proposta');
+                    }
+                } else if (act === 'cat-del') {
+                    var delId = btn.getAttribute('data-id');
+                    if (state.editingCatId === delId) resetCatalogForm();
+                    state.catalog = state.catalog.filter(function (x) { return x.id !== delId; });
+                    refreshAllUI();
+                    pushCloud(true);
+                } else if (act === 'parc-edit') {
+                    var pEdit = state.parceiros.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+                    if (pEdit) {
+                        state.editingParcId = pEdit.id;
+                        document.getElementById('parc-tipo').value = pEdit.tipo || 'Fornecedor';
+                        document.getElementById('parc-nome').value = pEdit.nome || '';
+                        document.getElementById('parc-doc').value = pEdit.doc || '';
+                        document.getElementById('parc-conta').value = pEdit.conta || '';
+                        var bSave = document.getElementById('btn-parc-save');
+                        bSave.textContent = '✓ Atualizar Parceiro';
+                        bSave.className = 'flex-1 bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2 px-3 rounded-xl';
+                        document.getElementById('btn-parc-cancel-edit').classList.remove('hidden');
+                        document.getElementById('parc-edit-badge').classList.remove('hidden');
+                        document.getElementById('parc-form-box').className = 'bg-amber-50/70 p-4 rounded-xl border-2 border-amber-400 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end text-xs transition';
+                        renderParceiros();
+                        document.getElementById('parc-nome').focus();
+                    }
+                } else if (act === 'parc-cancel-edit') {
+                    resetParceiroForm();
+                    renderParceiros();
+                } else if (act === 'parc-save') {
+                    var nome = document.getElementById('parc-nome').value.trim();
+                    if (!nome) { toast('Preencha a Razão Social / Beneficiary Name.'); return; }
+                    var parcObj = {
+                        id: state.editingParcId || ('parc-' + Date.now()),
+                        tipo: document.getElementById('parc-tipo').value,
+                        nome: nome,
+                        doc: document.getElementById('parc-doc').value.trim(),
+                        conta: document.getElementById('parc-conta').value.trim()
+                    };
+                    if (state.editingParcId) {
+                        var idxP = state.parceiros.findIndex(function (x) { return x.id === state.editingParcId; });
+                        if (idxP >= 0) state.parceiros[idxP] = parcObj;
+                        toast('Parceiro atualizado!');
+                    } else {
+                        state.parceiros.unshift(parcObj);
+                        toast('Parceiro cadastrado!');
+                    }
+                    resetParceiroForm();
+                    refreshAllUI();
+                    pushCloud(true);
+                } else if (act === 'parc-del') {
+                    var delParcId = btn.getAttribute('data-id');
+                    if (state.editingParcId === delParcId) resetParceiroForm();
+                    state.parceiros = state.parceiros.filter(function (x) { return x.id !== delParcId; });
+                    refreshAllUI();
+                    pushCloud(true);
+                } else if (act === 'prop-copy-wpp') {
+                    var tot = document.getElementById('prop-tot-brl').textContent;
+                    var numP = document.getElementById('prop-num').value;
+                    if (navigator.clipboard) navigator.clipboard.writeText('*PROPOSTA COMERCIAL ' + numP + '*\nMacken Automação e Controle Ltda\nTotal Geral: *' + tot + '*');
+                    toast('Resumo copiado para WhatsApp!');
+                } else if (act === 'reset-fedex-matrix') {
+                    state.fedexMatrix = JSON.parse(JSON.stringify(REAL_FEDEX_MATRIX));
+                    refreshAllUI();
+                    pushCloud(true);
+                } else if (act === 'cloud-sync-now') {
+                    pullCloud(false);
+                } else if (act === 'cloud-open-config') {
+                    document.getElementById('cloud-url-input').value = state.cloudUrl;
+                    document.getElementById('cloud-config-modal').classList.remove('hidden');
+                } else if (act === 'cloud-close-config') {
+                    document.getElementById('cloud-config-modal').classList.add('hidden');
+                } else if (act === 'cloud-save-url') {
+                    state.cloudUrl = document.getElementById('cloud-url-input').value.trim();
+                    setStore('macken_v2_cloud_url', state.cloudUrl);
+                    document.getElementById('cloud-config-modal').classList.add('hidden');
+                    pullCloud(false);
+                } else if (act === 'cloud-force-push') {
+                    document.getElementById('cloud-config-modal').classList.add('hidden');
+                    pushCloud(false);
+                }
+            }
+
+            document.getElementById('main-tabs-nav').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-tab]');
+                if (btn) window.switchTab(btn.getAttribute('data-tab'));
+            });
+
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-action]');
+                if (btn) handleAction(btn.getAttribute('data-action'), btn);
+
+                var searchInp = document.getElementById('orc-catalog-search');
+                var resultsBox = document.getElementById('orc-catalog-results');
+                if (searchInp && resultsBox) {
+                    if (e.target === searchInp) {
+                        renderCatalogSearchResults(searchInp.value);
+                    } else if (!e.target.closest('#orc-catalog-results')) {
+                        resultsBox.classList.add('hidden');
+                    }
+                }
+            });
+
+            document.addEventListener('input', function (e) {
+                var t = e.target;
+                if (t.id === 'orc-catalog-search') {
+                    renderCatalogSearchResults(t.value);
+                    return;
+                }
+                if (t.id === 'parc-search') {
+                    renderParceiros();
+                    return;
+                }
+                if (t.id === 'orc-saved-search') {
+                    renderOrcamentosSalvos();
+                    return;
+                }
+                if (t.id === 'cat-ncm') {
+                    var dig = normalizarChaveNcm(t.value);
+                    if (dig.length >= 4) {
+                        registrarNcmNaFila(dig, document.getElementById('cat-desc-fiscal').value || document.getElementById('cat-nome-comercial').value, {
+                            ii: num('cat-ii'), ipi: num('cat-ipi'), pis: num('cat-pis'), cofins: num('cat-cofins')
+                        }, 'Catálogo');
+                        renderTaxasNcm();
+                    }
+                    return;
+                }
+                if (t.hasAttribute('data-ncm-field')) {
+                    var idxN = parseInt(t.getAttribute('data-idx'), 10);
+                    var fN = t.getAttribute('data-ncm-field');
+                    if (state.ncmFila[idxN]) {
+                        var rawVal = String(t.value).replace(',', '.');
+                        state.ncmFila[idxN][fN] = rawVal === '' ? 0 : (parseFloat(rawVal) || 0);
+                        saveLocal();
+                        renderResumoValoresReais();
+                    }
+                    return;
+                }
+                if (t.hasAttribute('data-orc-field')) {
+                    var idx = parseInt(t.getAttribute('data-idx'), 10);
+                    var f = t.getAttribute('data-orc-field');
+                    state.orcItems[idx][f] = (f === 'ncm' || f === 'descPt') ? t.value : (parseFloat(t.value) || 0);
+                    if (f === 'ncm') {
+                        var dDig = normalizarChaveNcm(t.value);
+                        if (dDig.length >= 4) {
+                            registrarNcmNaFila(dDig, state.orcItems[idx].descPt, {
+                                ii: state.orcItems[idx].ii, ipi: state.orcItems[idx].ipi,
+                                pis: state.orcItems[idx].pis, cofins: state.orcItems[idx].cofins
+                            }, 'Orçamento');
+                        }
+                    }
+                    renderOrcamento();
+                    renderTaxasNcm();
+                    return;
+                }
+                if (!t.id || t.id.indexOf('cat-') === 0) return;
+                if (t.id.indexOf('ml-') === 0) renderMercadoLivre();
+                else if (t.id.indexOf('orc-') === 0) { renderOrcamento(); renderTaxasNcm(); }
+                else { runViability(); renderTaxasNcm(); }
+            });
+
+            document.addEventListener('change', function (e) {
+                if (!e.target.id || e.target.id.indexOf('cat-') === 0) return;
+                runViability();
+                renderOrcamento();
+                renderTaxasNcm();
+            });
+
+            // Sincroniza automaticamente sempre que o usuário alternar entre iPhone e PC
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) {
+                    pullCloud(true);
+                }
+            });
+
+            mountLogo(document.getElementById('header-logo-slot'), 135, 38);
+            mountLogo(document.getElementById('modal-logo-slot'), 210, 60);
+
+            try {
+                refreshAllUI();
+                pullCloud(true);
+            } catch (err) {
+                setCloudUI('err', 'Modo Local');
+            }
+        })();
+    </script>
+</body>
+</html>
